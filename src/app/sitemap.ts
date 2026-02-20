@@ -12,6 +12,7 @@ const routes: { path: string; priority: number }[] = [
   { path: 'behandelingen/kruidengeneeskunde', priority: 0.8 },
   { path: 'contact', priority: 0.8 },
   { path: 'afspraak', priority: 0.9 },
+  { path: 'disclaimer', priority: 0.5 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

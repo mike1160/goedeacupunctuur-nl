@@ -43,11 +43,19 @@ export default function Footer() {
               <Link href={`/${locale}/contact`} className="text-slate-300 hover:text-white text-sm">
                 {t.footer.contact}
               </Link>
+              <Link href={`/${locale}/disclaimer`} className="text-slate-300 hover:text-white text-sm">
+                {t.footer.disclaimer}
+              </Link>
             </div>
           </div>
         </div>
         <div className="border-t border-slate-700 mt-8 pt-8 text-center text-slate-400 text-sm space-y-2">
           <p>© {new Date().getFullYear()} Goede Acupunctuur. {t.footer.rights}</p>
+          <p>
+            <a href="#cookie-settings" className="hover:text-white transition-colors">
+              {t.footer.cookieSettings}
+            </a>
+          </p>
           <p>
             {t.footer.webdesign}{' '}
             <a href="https://allesis.nl" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">

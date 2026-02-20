@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import PageTemplate from '@/components/layout/PageTemplate';
 import { getTranslations } from '@/i18n/server';
-
-const HERO_IMAGE = 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1920';
+import { IMAGES } from '@/lib/images';
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -12,7 +11,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <PageTemplate
       title={t.home.title}
       subtitle={t.home.subtitle}
-      imagePath={HERO_IMAGE}
+      imagePath={IMAGES.praktijk}
     >
       <div className="max-w-3xl mx-auto space-y-8">
         <div className="bg-white rounded-2xl shadow-lg p-8">

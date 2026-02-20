@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import PageTemplate from '@/components/layout/PageTemplate';
 import { getTranslations } from '@/i18n/server';
-
-const HERO_IMAGE = 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1920';
+import { IMAGES } from '@/lib/images';
 
 const treatmentKeys = ['acupuncture', 'tuina', 'cupping', 'herbs'] as const;
 
@@ -17,7 +16,7 @@ export default async function BehandelingenPage({ params }: { params: Promise<{ 
   }));
 
   return (
-    <PageTemplate title={t.title} subtitle={t.subtitle} imagePath={HERO_IMAGE}>
+    <PageTemplate title={t.title} subtitle={t.subtitle} imagePath={IMAGES.traditioneel}>
       <div className="max-w-3xl mx-auto space-y-8">
         <div className="bg-white rounded-2xl shadow-lg p-8">
           <h2 className="text-2xl font-bold text-slate-800 mb-4">{t.ourTreatments}</h2>

@@ -1,5 +1,6 @@
 import { LocaleProvider } from '@/contexts/LocaleContext';
 import LocaleHtml from '@/components/LocaleHtml';
+import CookieBanner from '@/components/CookieBanner';
 import { locales, type Locale } from '@/i18n/translations';
 import { notFound } from 'next/navigation';
 
@@ -23,6 +24,7 @@ export default async function LocaleLayout({
       <div dir={locale === 'ar' ? 'rtl' : 'ltr'}>
         {children}
       </div>
+      <CookieBanner />
     </LocaleProvider>
   );
 }

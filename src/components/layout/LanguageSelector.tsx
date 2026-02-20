@@ -22,7 +22,9 @@ export default function LanguageSelector({ variant = 'dropdown', theme = 'dark' 
       newPath = `/${newLocale}${pathname}`;
     }
 
-    document.cookie = `NEXT_LOCALE=${newLocale};path=/;max-age=31536000`;
+    if (typeof window !== 'undefined' && localStorage.getItem('cookie-consent') === 'accepted') {
+      document.cookie = `NEXT_LOCALE=${newLocale};path=/;max-age=31536000`;
+    }
     router.push(newPath);
   };
 
