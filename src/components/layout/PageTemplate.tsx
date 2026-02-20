@@ -9,6 +9,7 @@ type PageTemplateProps = {
   subtitle?: string;
   imagePath: string;
   children: React.ReactNode;
+  locale?: string;
 };
 
 export default function PageTemplate({ title, subtitle, imagePath, children }: PageTemplateProps) {
@@ -18,7 +19,7 @@ export default function PageTemplate({ title, subtitle, imagePath, children }: P
       <main>
         <div className="relative min-h-screen">
           <ParallaxHeader title={title} subtitle={subtitle} imagePath={imagePath} />
-          <div className="container mx-auto px-4 py-8 md:py-12">
+          <div className="container mx-auto px-4 pt-4 md:pt-6 pb-8 md:pb-12 -mt-8 md:-mt-12">
             {children}
           </div>
         </div>

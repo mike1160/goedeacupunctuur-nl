@@ -1,18 +1,18 @@
 import PageTemplate from '@/components/layout/PageTemplate';
 import { Phone, Mail, MapPin, Clock } from 'lucide-react';
+import { getTranslations } from '@/i18n/server';
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1920';
 
-export default function ContactPage() {
+export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = getTranslations(locale).contact;
+
   return (
-    <PageTemplate
-      title="Contact"
-      subtitle="Neem contact met ons op"
-      imagePath={HERO_IMAGE}
-    >
+    <PageTemplate title={t.title} subtitle={t.subtitle} imagePath={HERO_IMAGE}>
       <div className="max-w-3xl mx-auto space-y-8">
-        <div className="bg-white rounded-xl shadow-lg p-8">
-          <h2 className="text-2xl font-bold text-slate-800 mb-6">Bezoekadres</h2>
+        <div className="bg-white rounded-2xl shadow-lg p-8">
+          <h2 className="text-2xl font-bold text-slate-800 mb-6">{t.address}</h2>
           <div className="space-y-4 text-slate-600">
             <div className="flex items-start gap-3">
               <MapPin className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
@@ -36,7 +36,7 @@ export default function ContactPage() {
             </div>
             <div className="flex items-center gap-3">
               <Clock className="w-5 h-5 text-emerald-600 flex-shrink-0" />
-              <p>Maandag – Vrijdag: 9:30 – 20:00</p>
+              <p>{t.openingHours}</p>
             </div>
           </div>
         </div>

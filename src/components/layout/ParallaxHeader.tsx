@@ -31,7 +31,7 @@ export default function ParallaxHeader({ title, subtitle, imagePath }: ParallaxH
         }}
       />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/30 to-black/60" />
-      <div className="relative h-full flex items-center">
+      <div className="relative h-full flex items-start pt-[8vh] md:pt-[10vh] lg:pt-[12vh]">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl">
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 drop-shadow-lg">
