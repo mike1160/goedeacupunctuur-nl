@@ -1,46 +1,13 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { SITE } from '@/lib/site';
+
+const PRIVE = ['/beheer', '/mijn-vermelding/', '/plaatsen'];
+/** AI-zoekmachines en assistenten zijn welkom: zo wordt de gids ook in hun antwoorden gevonden. */
+const AI = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Amazonbot', 'meta-externalagent', 'MistralAI-User', 'DuckAssistBot', 'CCBot'];
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://goedeacupunctuur.nl';
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: ['/'],
-        disallow: [],
-      },
-      {
-        userAgent: 'GPTBot',
-        allow: ['/'],
-        disallow: [],
-      },
-      {
-        userAgent: 'ChatGPT-User',
-        allow: ['/'],
-        disallow: [],
-      },
-      {
-        userAgent: 'Google-Extended',
-        allow: ['/'],
-        disallow: [],
-      },
-      {
-        userAgent: 'Anthropic-AI',
-        allow: ['/'],
-        disallow: [],
-      },
-      {
-        userAgent: 'Claude-Web',
-        allow: ['/'],
-        disallow: [],
-      },
-      {
-        userAgent: 'PerplexityBot',
-        allow: ['/'],
-        disallow: [],
-      },
-    ],
-    sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
+    rules: [{ userAgent: '*', allow: '/', disallow: PRIVE }, { userAgent: AI, allow: '/', disallow: PRIVE }],
+    sitemap: `${SITE.url}/sitemap.xml`,
   };
 }
