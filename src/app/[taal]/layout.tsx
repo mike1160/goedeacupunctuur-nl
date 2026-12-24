@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Link from '@/components/Link';
 import { JsonLd, Merk, vergoedingPad } from '@/components/Delen';
 import TaalKiezer from '@/components/TaalKiezer';
+import Teller from '@/components/Teller';
 import { LETTERS } from '@/lib/letters';
 import { landPad, regioPad, rubriekPad } from '@/lib/paden';
 import { landNaam, regioNaam, regiosVan, RUBRIEKEN, SITE } from '@/lib/site';
@@ -68,6 +69,7 @@ export default async function Layout({ children, params }: MetTaal & { children:
           { '@type': 'Organization', '@id': `${SITE.url}/#organisatie`, name: SITE.naam, url: SITE.url, logo: `${SITE.url}/icon.svg` },
           { '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: SITE.url, name: SITE.naam, inLanguage: Object.values(HTMLTAAL), description: meta.omschrijving, publisher: { '@id': `${SITE.url}/#organisatie` } },
         ] }} />
+        <Teller />
       </body>
     </html>
   );
