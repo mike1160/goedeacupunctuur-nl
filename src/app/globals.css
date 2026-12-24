@@ -344,3 +344,17 @@ footer.voet { background: var(--inkt); color: #cbd7ef; padding-block: 3.2rem 2.4
 @media (prefers-reduced-motion: reduce) { .toneel * { animation: none !important; } }
 #zoek-plaats { scroll-margin-top: 45vh; }
 .pagina h1 { hyphens: auto; overflow-wrap: break-word; }
+.website { margin: 1.2rem 0 0; display: grid; gap: 1rem; }
+.website dt { font-weight: 600; }
+.website dd { margin: .15rem 0 0; }
+.prijzen ol { margin: 1.2rem 0 1.6rem; padding-left: 1.2rem; }
+.popup { position: fixed; z-index: 60; right: 1rem; bottom: 1rem; width: min(400px, calc(100vw - 2rem)); padding: 1.4rem 1.5rem 1.5rem; background: var(--wit); border: 1.5px solid var(--kobalt); border-radius: 16px; box-shadow: 0 18px 50px rgb(20 42 120 / .24); animation: popup .35s ease-out; }
+.popup h2 { font-size: 1.4rem; margin: 0 2.4rem .5rem 0; }
+.popup p { margin: 0 0 1rem; }
+.popup .knoppen { margin: 0; gap: .7rem 1.1rem; }
+.popup__sluit { position: absolute; top: .4rem; right: .4rem; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 1.7rem; line-height: 1; cursor: pointer; }
+.popup__sluit:hover { background: var(--was); }
+@keyframes popup { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { .popup { animation: none; } }
+.artikelen--vast li { padding: 1.05rem 0; border-top: 1px solid var(--lijn); }
+.artikelen--vast li:last-child { border-bottom: 1px solid var(--lijn); }

@@ -7,6 +7,7 @@ import { taalUit, type MetTaal } from '@/lib/taal';
 import { pad } from '@/lib/talen';
 import { TEKST } from '@/teksten';
 import { PRIMETEKST } from '@/teksten/prime';
+import { WEBSITETEKST } from '@/teksten/website';
 import { PRIJSTEKST } from '@/teksten/prijzen';
 
 export async function generateMetadata({ params }: MetTaal): Promise<Metadata> {
@@ -32,10 +33,11 @@ export default async function Prijzen({ params }: MetTaal) {
           <h2 id="prime">{t.prime}</h2>
           <p className="prijzen__groot">{t.vraag}</p><p>{t.primePrijs}. {PRIMETEKST[taal].prijs}</p>
           <ul>{t.primePunten.map((p) => <li key={p}>{p}</li>)}</ul>
-          <Link className="knop knop--licht" href={pad(taal, '/contact')}>{t.knopPrime}</Link>
+          <Link className="knop" href={pad(taal, '/prime')}>{t.knopPrime}</Link>
         </section>
       </div>
       <div className="tekst"><h2 id="betalen">{t.hoeKop}</h2><ul>{[...t.hoe, ...PRIMETEKST[taal].betaalHulp].map((h) => <li key={h}><Rijk t={h} taal={taal} /></li>)}</ul></div>
+      <div className="let-op"><h2 style={{ fontSize: '1.5rem' }}>{WEBSITETEKST[taal].titel}</h2><p>{WEBSITETEKST[taal].lead}</p><p><Link href={pad(taal, '/gratis-website')}>{WEBSITETEKST[taal].meer}</Link></p></div>
     </div>
   );
 }

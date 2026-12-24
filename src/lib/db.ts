@@ -38,6 +38,8 @@ create table if not exists betalingen (
   betaald timestamptz,
   gemaakt timestamptz not null default now()
 );
+alter table betalingen add column if not exists vanaf timestamptz;
+create table if not exists primes (slug text primary key, tot timestamptz not null, gemaakt timestamptz not null default now());
 create index if not exists praktijken_ip on praktijken (ip_hash, gemaakt);
 create table if not exists berichten (
   id bigserial primary key,

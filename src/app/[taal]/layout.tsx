@@ -9,6 +9,8 @@ import { landNaam, regioNaam, regiosVan, RUBRIEKEN, SITE } from '@/lib/site';
 import { taalUit, type MetTaal } from '@/lib/taal';
 import { HTMLTAAL, LANDEN, landTaal, pad, TALEN, THUIS } from '@/lib/talen';
 import { TEKST } from '@/teksten';
+import { WebsitePopup } from '@/components/WebsitePopup';
+import { ALLESIS_WEBSITE, WEBSITETEKST } from '@/teksten/website';
 import { PRIMETEKST } from '@/teksten/prime';
 import { rubriek } from '@/teksten/rubrieken';
 import '../globals.css';
@@ -28,6 +30,7 @@ export default async function Layout({ children, params }: MetTaal & { children:
   const taal = await taalUit(params);
   const { menu: m, voet: v, meta } = TEKST[taal];
   const u = (p: string) => pad(taal, p);
+  const w = WEBSITETEKST[taal];
   const thuis = THUIS[taal];
   const menu = [[u('/acupuncturisten'), m.gids], [u('/kennis'), m.kennis], [vergoedingPad(thuis, taal), m.vergoeding], [u('/veelgestelde-vragen'), m.vragen]];
   return (
@@ -59,13 +62,14 @@ export default async function Layout({ children, params }: MetTaal & { children:
               <div className="voet__prov"><h2>{landNaam(thuis, taal)}</h2><ul>{regiosVan(thuis).map((r) => <li key={r.slug}><Link href={regioPad(r)(taal)}>{regioNaam(r, taal)}</Link></li>)}</ul></div>
               <div><h2>{v.informatie}</h2><ul>
                 <li><Link href={u('/kennis')}>{m.kennis}</Link></li><li><Link href={u('/veelgestelde-vragen')}>{v.vragen}</Link></li>
-                <li><Link href={u('/prijzen')}>{m.prijzen}</Link></li><li><Link href={`${u('/prijzen')}#betalen`}>{PRIMETEKST[taal].voetBetalen}</Link></li><li><Link href={u('/afmelden')} rel="nofollow">{PRIMETEKST[taal].voetAfmelden}</Link></li><li><Link href={u('/over')}>{v.over}</Link></li><li><Link href={u('/contact')}>{v.contact}</Link></li>
+                <li><Link href={u('/prijzen')}>{m.prijzen}</Link></li><li><Link href={`${u('/prijzen')}#betalen`}>{PRIMETEKST[taal].voetBetalen}</Link></li><li><Link href={u('/prime')}>Prime</Link></li><li><Link href={u('/gratis-website')}>{w.menu}</Link></li><li><Link href={u('/afmelden')} rel="nofollow">{PRIMETEKST[taal].voetAfmelden}</Link></li><li><Link href={u('/over')}>{v.over}</Link></li><li><Link href={u('/contact')}>{v.contact}</Link></li>
                 <li><Link href={u('/disclaimer')}>{v.disclaimer}</Link></li><li><Link href={u('/privacy')}>{v.privacy}</Link></li>
               </ul></div>
             </div>
             <p className="voet__onder">{v.onder}<br />© {new Date().getFullYear()} Goede Acupunctuur. Webdesign: <a href="https://allesis.nl">allesis.nl</a></p>
           </div>
         </footer>
+        <WebsitePopup kop={w.popKop} tekst={w.popTekst} knop={w.popKnop} href={ALLESIS_WEBSITE} meer={w.meer} meerHref={u('/gratis-website')} sluit={w.sluit} />
         <JsonLd data={{ '@graph': [
           { '@type': 'Organization', '@id': `${SITE.url}/#organisatie`, name: SITE.naam, url: SITE.url, logo: `${SITE.url}/icon.svg` },
           { '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: SITE.url, name: SITE.naam, inLanguage: Object.values(HTMLTAAL), description: meta.omschrijving, publisher: { '@id': `${SITE.url}/#organisatie` } },

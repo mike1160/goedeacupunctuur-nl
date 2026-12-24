@@ -1,6 +1,8 @@
 'use server';
 import { refresh, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { BASIS } from '@/data/praktijken';
+import { begin, periode } from './beurt';
 import { sql, heeftDb } from './db';
 import { allePraktijken } from './praktijken';
 import { leesPlaats } from './plaatsen';
@@ -135,6 +137,17 @@ export async function verleng(token: string, taal: Taal) {
   const ref = nieuweRef();
   await sql('insert into betalingen (ref, slug) values ($1, $2)', [ref, p.slug]);
   redirect(`${BETAALPAGINA}?${new URLSearchParams({ ref, zaak: p.naam, taal })}`);
+}
+
+/** Een jaar prime. Kan voor elke zaak in de gids, dus ook voor zaken die wij zelf hebben opgezocht en die geen persoonlijke link hebben. */
+export async function koopPrime(slug: string, taal: Taal) {
+  const t = isTaal(taal) ? taal : 'nl';
+  const p = (await allePraktijken()).find((x) => x.slug === String(slug));
+  if (!p || BASIS.some((b) => b.slug === p.slug && b.prime)) redirect(pad(t, '/prime'));
+  if (!(await magNog('betaling'))) redirect(pad(t, '/contact'));
+  const ref = nieuweRef();
+  await sql('insert into betalingen (ref, slug, vanaf) values ($1, $2, $3)', [ref, p.slug, p.beurt ? begin(periode() + 1) : null]);
+  redirect(`${BETAALPAGINA}?${new URLSearchParams({ ref, zaak: p.naam, taal: t, soort: 'prime' })}`);
 }
 
 /** Een afmelding wordt pas uitgevoerd na goedkeuring op allesis.nl. Tot die tijd blijft de vermelding staan. */

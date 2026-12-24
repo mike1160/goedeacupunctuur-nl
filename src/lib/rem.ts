@@ -6,13 +6,14 @@ import { meld } from './meldingen';
  * Rem op misbruik en gebruik. Alles draait op gratis pakketten; bij te veel verkeer stopt eerst een formulier,
  * niet de hele site. Elke waarschuwing gaat hooguit een keer per dag naar info@allesis.nl.
  */
-const PER_DAG = { aanmelding: 40, bericht: 40, afmelding: 30 };
+const PER_DAG = { aanmelding: 40, bericht: 40, afmelding: 30, betaling: 100 };
 const TELLER: Record<keyof typeof PER_DAG, string> = {
   aanmelding: 'select count(*)::int n from praktijken where gemaakt > now() - interval \'1 day\'',
   bericht: 'select count(*)::int n from berichten where gemaakt > now() - interval \'1 day\'',
   afmelding: "select count(*)::int n from meldingen where soort = 'afmelding' and gemaakt > now() - interval '1 day'",
+  betaling: 'select count(*)::int n from betalingen where betaald is null and gemaakt > now() - interval \'1 day\'',
 };
-const NAAM: Record<keyof typeof PER_DAG, string> = { aanmelding: 'nieuwe aanmeldingen', bericht: 'berichten', afmelding: 'afmeldingen' };
+const NAAM: Record<keyof typeof PER_DAG, string> = { aanmelding: 'nieuwe aanmeldingen', bericht: 'berichten', afmelding: 'afmeldingen', betaling: 'gestarte betalingen' };
 const MB = 1024 * 1024;
 /* het gratis pakket van Neon stopt bij 1 GB */
 const OPSLAG = { waarschuw: 600 * MB, stop: 850 * MB };

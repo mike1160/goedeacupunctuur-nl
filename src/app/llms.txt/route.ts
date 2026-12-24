@@ -54,6 +54,8 @@ ${VERZEKERAARS.map((a) => `- [${a.titel}](${SITE.url}${verzekeraarPad(a.slug)()}
 
 ## Optional
 
+- [Prime voor een zaak](${SITE.url}/prime): € 49 per jaar exclusief btw
+- [Gratis website met reserveringssysteem](${SITE.url}/gratis-website): gebouwd door Allesis bij hosting van € 20 per maand exclusief btw
 - [Volledige tekst van alle artikelen](${SITE.url}/llms-full.txt)
 - [Disclaimer](${SITE.url}/disclaimer)
 `;

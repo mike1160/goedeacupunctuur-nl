@@ -15,7 +15,7 @@ type Kandidaat = {
   slug: string; provincie: string;
   /** Een vaste of betaalde prime doet niet mee in de rij. */
   prime: boolean;
-  /** Een betaalde prime neemt de gratis plek over. */
+  /** Wie betaalt houdt zijn plaats in de rij, maar heeft de gratis plek niet nodig. Een betaalde prime pakt dus nooit de gratis plek van een ander af. */
   betaald: boolean;
   /** Verborgen zaken houden hun plaats in de rij, zodat de rest niet verspringt, maar krijgen geen beurt. */
   weg: boolean;
@@ -27,14 +27,13 @@ export function aanDeBeurt(lijst: Kandidaat[], p = periode()) {
   const uit = new Set<string>();
   for (const [regio, hier] of Map.groupBy(lijst, (k) => k.provincie)) {
     if (ZONDER_BEURT.includes(regio)) continue;
-    const plekken = PLEKKEN - hier.filter((k) => k.betaald && !k.weg).length;
-    const rij = hier.filter((k) => !k.prime);
+    const rij = hier.filter((k) => !k.prime || k.betaald);
     /* wie tijdens dit half jaar binnenkomt sluit achteraan, en krijgt alleen meteen een beurt als er een plek leeg is */
     const nieuw = rij.filter((k) => k.gemaakt && k.gemaakt >= begin(p));
     /* op de pagina staat dat de gratis plek verdwijnt; wie als enige in de rij staat krijgt hem dus niet nog eens */
     const vast = rij.length - nieuw.length <= PLEKKEN && p > 0 ? [] : rij.filter((k) => !nieuw.includes(k));
     const start = vast.length ? (p * PLEKKEN) % vast.length : 0;
-    [...vast.slice(start), ...vast.slice(0, start), ...nieuw].filter((k) => !k.weg).slice(0, Math.max(0, plekken)).forEach((k) => uit.add(k.slug));
+    [...vast.slice(start), ...vast.slice(0, start), ...nieuw].filter((k) => !k.weg).slice(0, PLEKKEN).filter((k) => !k.betaald).forEach((k) => uit.add(k.slug));
   }
   return uit;
 }

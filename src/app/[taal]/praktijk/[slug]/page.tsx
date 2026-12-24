@@ -51,7 +51,7 @@ export default async function PraktijkPagina({ params }: P) {
       <Kruim taal={taal} pad={[[rubriek(eerste, taal).Meerv, pad(taal, rubriekPad(eerste))], [regioNaam(r, taal), regioPad(r, eerste)(taal)], [p.naam, pad(taal, `/praktijk/${p.slug}`)]]} />
       <h1>{p.naam}</h1>
       {p.prime && <span className="zegel">{t.prime}</span>}
-      {p.beurt && <p style={{ margin: '.5rem 0 0' }}><Rijk t={vul(PRIMETEKST[taal].zaak, { datum: wisselDatum(taal) })} taal={taal} /></p>}
+      {p.beurt && <p style={{ margin: '.5rem 0 0' }}><Rijk t={vul(PRIMETEKST[taal].zaak, { datum: wisselDatum(taal), slug: p.slug })} taal={taal} /></p>}
       <p className="lead" style={{ marginTop: '1rem' }}>{tekst}</p>
       <ul className="filters" aria-label={TEKST[taal].voet.rubrieken}>{p.rubrieken.map((x) => ({ x, s: steden(alle, x).find((y) => y.hier.some((z) => z.slug === p.slug)) })).map(({ x, s }) => s && <li key={`${x}-stad`}><Link href={stadPad(s.slug, x)(taal)}>{rubriek(x, taal).regio({ inRegio: rubriek(x, taal).inStad({ plaats: s.plaats }) })}</Link></li>)}{p.rubrieken.map((x) => <li key={x}><Link href={regioPad(r, x)(taal)}>{rubriek(x, taal).regio({ inRegio: inRegio(r, taal) })}</Link></li>)}</ul>
       <dl className="gegevens">

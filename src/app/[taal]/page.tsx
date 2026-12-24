@@ -4,6 +4,7 @@ import { JsonLd, LandKaart, lijstLd, NietMedisch, Silhouet } from '@/components/
 import { kader, omtrek } from '@/components/Kaartvorm';
 import { BeurtBlok, PrimeBlok, Schakel } from '@/components/Rubrieken';
 import { Rijk } from '@/components/Rijk';
+import { WebsiteBlok } from '@/components/WebsiteBlok';
 import ZoekPlaats from '@/components/ZoekPlaats';
 import { ARTIKELEN } from '@/data/kennis';
 import { KAARTEN } from '@/lib/kaarten';
@@ -93,7 +94,9 @@ export default async function Home({ params }: MetTaal) {
         </svg>
       </div></section>
 
-      <section className="blok" aria-labelledby="weten"><div className="wrap twee">
+      <WebsiteBlok taal={taal} />
+
+      <section className="blok" style={{ paddingTop: 0 }} aria-labelledby="weten"><div className="wrap twee">
         <div>
           <h2 id="weten">{t.wetenKop}</h2>
           <p className="intro" style={{ marginBottom: 0 }}>{t.weten}</p>
