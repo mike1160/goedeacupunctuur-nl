@@ -1,3 +1,4 @@
+import { PAKKETRIJEN } from './verzekeraars';
 import type { Deel } from '@/teksten/nl';
 
 /** `id` is in elke taal gelijk; `slug` is het adres in die taal. */
@@ -71,12 +72,10 @@ const nl: Artikel[] = [
     seo: 'Vergoeding acupunctuur 2027: niet uit de basisverzekering, wel uit veel aanvullende pakketten. Met bedragen van Zilveren Kruis, VGZ, CZ, Menzis, Univé en ONVZ.',
     delen: [
       { kop: 'Niet uit de basisverzekering', p: ['De basisverzekering vergoedt geen acupunctuur. Veel aanvullende verzekeringen betalen wel een deel. Zoek in je polis naar alternatieve geneeswijzen.'] },
-      { kop: 'Voorbeelden voor 2027', p: ['Deze bedragen komen uit het overzicht van Zorgwijzer. Het maximum geldt vaak voor alle alternatieve behandelingen samen. Meestal krijg je ongeveer € 40 per dag vergoed.'], tabel: { kop: ['Verzekeraar en pakket', 'Maximum per jaar'], rijen: [
-        ['ONVZ Startfit', '€ 100'], ['ONVZ Topfit', '€ 1.000'], ['Zilveren Kruis 2 sterren', '€ 250'], ['Zilveren Kruis 3 sterren', '€ 450'], ['VGZ Beter', '€ 300'], ['VGZ Best', '€ 500'], ['CZ Plus', '€ 350'], ['CZ Top', '€ 550'], ['Menzis ExtraVerzorgd 2', '€ 300'], ['Menzis ExtraVerzorgd 3', '€ 500'], ['Univé Beter', '€ 200'], ['Univé Best', '€ 300'],
-      ] } },
-      { kop: 'Geen vergoeding', p: ['Volgens hetzelfde overzicht vergoeden a.s.r., CZdirect, FBTO, VGZbewuzt, VinkVink en ZieZo in 2027 geen acupunctuur.'] },
+      { kop: 'Voorbeelden voor 2027', p: ['We hebben deze bedragen op 24 december 2026 nagekeken in de voorwaarden en op de sites van de verzekeraars. Alleen CZ Jongeren en CZ 50+ komen van Zorgwijzer. Alle bedragen zijn maxima. Het bedrag per jaar geldt voor alle alternatieve behandelingen samen. Kies een pakket voor de eisen en een rekenvoorbeeld.'], tabel: { kop: ['Pakket', 'Per jaar', 'Per dag'], rijen: PAKKETRIJEN } },
+      { kop: 'Geen vergoeding', p: ['Volgens het overzicht van Zorgwijzer vergoeden a.s.r., CZdirect, FBTO, VGZbewuzt, VinkVink en ZieZo in 2027 geen acupunctuur.'] },
       { kop: 'Eigen risico', p: ['Een vergoeding uit je aanvullende verzekering gaat niet van je eigen risico af. Het verplichte eigen risico geldt alleen voor zorg uit de basisverzekering.'] },
-      { kop: 'Je behandelaar moet erkend zijn', p: ['Verzekeraars betalen alleen als je behandelaar lid is van een beroepsvereniging die zij erkennen. Voorbeelden zijn NVA, NAAV, Zhong, NBCG Yi en WAVAN. Welke verenigingen meetellen, verschilt per verzekeraar.'] },
+      { kop: 'Je behandelaar moet erkend zijn', p: ['Verzekeraars betalen alleen als je behandelaar lid is van een beroepsvereniging die zij erkennen. Voorbeelden zijn NVA, NAAV, Zhong, NBCG Yi en WAVAN. Welke verenigingen meetellen, verschilt per verzekeraar.', '[VGZ](/kennis/vergoeding-vgz), [Univé](/kennis/vergoeding-unive) en vanaf 2027 ook [ONVZ](/kennis/vergoeding-onvz) gaan verder: zij betalen alleen bij zorgverleners die zij zelf hebben aangewezen.'] },
       { kop: 'Dit controleer je vooraf', lijst: ['Zit acupunctuur in jouw aanvullende pakket?', 'Wat is het maximum per dag en per jaar?', 'Staat je behandelaar op de lijst van je verzekeraar?', 'Welke gegevens moeten op de rekening staan?', 'Moet je de rekening zelf indienen?'] },
       { kop: 'Overstappen', p: ['Je kunt elk jaar tot en met 31 december je zorgverzekering opzeggen. Voor een aanvullende verzekering mag een verzekeraar je weigeren of vragen stellen over je gezondheid. Zeg je oude aanvullende pakket dus pas op als je nieuwe rond is.'] },
     ], bronnen: [ZORGWIJZER],

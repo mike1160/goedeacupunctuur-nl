@@ -12,6 +12,9 @@ export const isLand = (s: unknown): s is Land => LANDEN.includes(s as Land);
 /** Het land dat je per taal als eerste ziet. */
 export const THUIS: Record<Taal, Land> = { nl: 'nl', vl: 'be', de: 'de', fr: 'be' };
 
+/** De taal die bij een land hoort. In België blijft Frans staan voor wie al in het Frans leest. */
+export const landTaal = (l: Land, nu: Taal): Taal => (THUIS[nu] === l ? nu : l === 'be' ? 'vl' : l);
+
 /** Eerste deel van het adres, per taal. Nederlands is de vaste naam van de map. */
 export const SEGMENT: Record<string, Partial<Record<Taal, string>>> = {
   acupuncturisten: { de: 'akupunkteure', fr: 'acupuncteurs' },

@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import type { Praktijk } from '@/lib/praktijken';
 import { KAARTEN } from '@/lib/kaarten';
-import { artikelPad, landPad, linkIn } from '@/lib/paden';
+import { artikelPad, landPad, linkIn, rubriekPad } from '@/lib/paden';
 import { behandeling, landNaam, regioNaam, regioVan, regiosVan, SITE, type Regio, type Rubriek } from '@/lib/site';
-import { LANDEN, pad, vul, type Land, type Taal } from '@/lib/talen';
+import { HTMLTAAL, LANDEN, landTaal, pad, vul, type Land, type Taal } from '@/lib/talen';
 import type { Punt } from '@/lib/kaart3d';
 import { TEKST } from '@/teksten';
 import { rubriek } from '@/teksten/rubrieken';
@@ -25,14 +25,13 @@ export function Silhouet({ r, taal, punten = [] }: { r: Regio; taal: Taal; punte
   );
 }
 
-/** De grote kaart, met alles wat de browser nodig heeft in de gekozen taal. */
+/** De grote kaart. Een ander land kiezen opent dezelfde pagina in de taal van dat land. */
 export function LandKaart({ taal, begin, punten, vast, rubriek: r }: { taal: Taal; begin: Land; punten: Punt[]; vast?: boolean; rubriek: Rubriek }) {
   const x = rubriek(r, taal);
   const t = { ...TEKST[taal].kaart, gooi: x.gooi };
-  const volgorde = [begin, ...LANDEN.filter((l) => l !== begin)];
   return (
-    <Kaart pijl={r} begin={begin} punten={punten} t={t} vast={vast} praktijkPad={pad(taal, '/praktijk')}
-      landen={(vast ? LANDEN : volgorde).map((l) => ({ land: l, naam: landNaam(l, taal), pad: landPad(l, r)(taal), prik: Object.fromEntries(regiosVan(l).map((r) => [r.slug, vul(t.prik, { regio: regioNaam(r, taal) })])) }))}>
+    <Kaart pijl={r} land={begin} punten={punten.filter((p) => p.land === begin)} t={t} prik={Object.fromEntries(regiosVan(begin).map((s) => [s.slug, vul(t.prik, { regio: regioNaam(s, taal) })]))} praktijkPad={pad(taal, '/praktijk')}
+      landen={(vast ? LANDEN : [begin, ...LANDEN.filter((l) => l !== begin)]).map((l) => { const n = landTaal(l, taal); return { land: l, naam: landNaam(l, taal), taal: HTMLTAAL[n], pad: vast ? landPad(l, r)(n) : pad(n, r === 'acupunctuur' ? '/' : rubriekPad(r)) }; })}>
       <VlakkeKaart vormen={KAARTEN[begin]} punten={punten.filter((p) => p.land === begin)} label={x.kaart({ land: landNaam(begin, taal) })} />
     </Kaart>
   );
@@ -109,7 +108,7 @@ export function Delen({ delen, taal }: { delen: Deel[]; taal: Taal }) {
       {d.tabel && (
         <div className="tabel" tabIndex={0} role="region" aria-label={d.kop}><table>
           <thead><tr>{d.tabel.kop.map((c, i) => <th key={i} scope="col">{c}</th>)}</tr></thead>
-          <tbody>{d.tabel.rijen.map((r) => <tr key={r[0]}>{r.map((c, i) => (i ? <td key={i}>{c}</td> : <th key={i} scope="row">{c}</th>))}</tr>)}</tbody>
+          <tbody>{d.tabel.rijen.map((r) => <tr key={r[0]}>{r.map((c, i) => (i ? <td key={i}>{c}</td> : <th key={i} scope="row"><Rijk t={c} taal={taal} link={link} /></th>))}</tr>)}</tbody>
         </table></div>
       )}
     </section>

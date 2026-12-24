@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Kruim, NietMedisch } from '@/components/Delen';
-import { ARTIKELEN } from '@/data/kennis';
-import { artikelPad } from '@/lib/paden';
+import { ARTIKELEN, VERZEKERAARS } from '@/data/kennis';
+import { artikelPad, verzekeraarPad } from '@/lib/paden';
 import { meta } from '@/lib/seo';
 import { taalUit, type MetTaal } from '@/lib/taal';
 import { pad } from '@/lib/talen';
@@ -23,6 +23,7 @@ export default async function Kennis({ params }: MetTaal) {
       <p className="lead">{k.lead}</p>
       <NietMedisch taal={taal} />
       <ul className="artikelen">{ARTIKELEN[taal].map((a) => <li key={a.id}><Link href={artikelPad(a.id)(taal)}><h3>{a.titel}</h3><p>{a.kort}</p></Link></li>)}</ul>
+      {taal === 'nl' && <><h2>Vergoeding per zorgverzekeraar</h2><ul className="artikelen">{VERZEKERAARS.map((a) => <li key={a.id}><Link href={verzekeraarPad(a.slug)()}><h3>{a.titel}</h3><p>{a.kort}</p></Link></li>)}</ul></>}
     </div>
   );
 }

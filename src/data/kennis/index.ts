@@ -4,6 +4,7 @@ import fr from './fr';
 import nl, { type Artikel } from './nl';
 import vl from './vl';
 
+export { VERZEKERAARS, verzekeraar } from './verzekeraars';
 export type { Artikel };
 export const BIJGEWERKT = '2026-12-24';
 export const ARTIKELEN: Record<Taal, Artikel[]> = { nl, vl, de, fr };

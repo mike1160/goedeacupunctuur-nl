@@ -6,7 +6,7 @@ import { LETTERS } from '@/lib/letters';
 import { landPad, regioPad, rubriekPad } from '@/lib/paden';
 import { landNaam, regioNaam, regiosVan, RUBRIEKEN, SITE } from '@/lib/site';
 import { taalUit, type MetTaal } from '@/lib/taal';
-import { HTMLTAAL, LANDEN, pad, TALEN, THUIS } from '@/lib/talen';
+import { HTMLTAAL, LANDEN, landTaal, pad, TALEN, THUIS } from '@/lib/talen';
 import { TEKST } from '@/teksten';
 import { rubriek } from '@/teksten/rubrieken';
 import '../globals.css';
@@ -51,7 +51,7 @@ export default async function Layout({ children, params }: MetTaal & { children:
               <div>
                 <h2>Goede Acupunctuur</h2><p>{v.regel}</p><Link href={u('/aanmelden')}>{m.aanmelden}</Link>
                 <h2 style={{ marginTop: '1.6rem' }}>{v.landen}</h2>
-                <ul>{LANDEN.map((l) => <li key={l}><Link href={landPad(l)(taal)}>{landNaam(l, taal)}</Link></li>)}</ul>
+                <ul>{LANDEN.map((l) => <li key={l}><Link href={landPad(l)(landTaal(l, taal))}>{landNaam(l, taal)}</Link></li>)}</ul>
               </div>
               <div><h2>{v.rubrieken}</h2><ul>{RUBRIEKEN.map((r) => <li key={r}><Link href={u(rubriekPad(r))}>{rubriek(r, taal).Meerv}</Link></li>)}</ul></div>
               <div className="voet__prov"><h2>{landNaam(thuis, taal)}</h2><ul>{regiosVan(thuis).map((r) => <li key={r.slug}><Link href={regioPad(r)(taal)}>{regioNaam(r, taal)}</Link></li>)}</ul></div>

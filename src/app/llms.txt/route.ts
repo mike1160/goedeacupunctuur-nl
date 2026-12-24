@@ -1,5 +1,5 @@
-import { ARTIKELEN } from '@/data/kennis';
-import { artikelPad, landPad, regioPad, rubriekPad } from '@/lib/paden';
+import { ARTIKELEN, VERZEKERAARS } from '@/data/kennis';
+import { artikelPad, landPad, regioPad, rubriekPad, verzekeraarPad } from '@/lib/paden';
 import { allePraktijken, inRubriek, omschrijving } from '@/lib/praktijken';
 import { inLand, inRegio, regiosVan, RUBRIEKEN, SITE } from '@/lib/site';
 import { LANDEN, pad, TAALNAAM, TALEN } from '@/lib/talen';
@@ -38,6 +38,10 @@ ${RUBRIEKEN.map((r) => {
   }).join('\n\n')}
 
 ${TALEN.map((x) => `## ${TEKST[x].kennis.titel} (${TAALNAAM[x]})\n\n${ARTIKELEN[x].map((a) => `- [${a.titel}](${SITE.url}${artikelPad(a.id)(x)}): ${a.kort}`).join('\n')}\n- [${TEKST[x].voet.vragen}](${SITE.url}${pad(x, '/veelgestelde-vragen')})`).join('\n\n')}
+
+## Vergoeding acupunctuur per Nederlandse zorgverzekeraar in 2027
+
+${VERZEKERAARS.map((a) => `- [${a.titel}](${SITE.url}${verzekeraarPad(a.slug)()}): ${a.kort}`).join('\n')}
 
 ## Voor praktijken en salons
 
