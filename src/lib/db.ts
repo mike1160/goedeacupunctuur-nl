@@ -4,7 +4,9 @@ const g = globalThis as unknown as { _pool?: Pool; _klaar?: Promise<unknown> };
 
 export const heeftDb = () => Boolean(process.env.DATABASE_URL);
 
+/* het slot voorkomt dat twee servers tegelijk tabellen aanmaken */
 const SCHEMA = `
+select pg_advisory_xact_lock(731906);
 create table if not exists praktijken (
   id bigserial primary key,
   slug text unique not null,
