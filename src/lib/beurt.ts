@@ -1,0 +1,36 @@
+/** Gratis prime: per regio krijgen twee zaken een half jaar lang een prime plek. Op 1 januari en 1 juli schuift de rij door. */
+export const PLEKKEN = 2;
+
+/** Volgnummer van het half jaar. 0 loopt van de start tot 1 juli 2027. */
+export function periode(nu = new Date()) {
+  const [jaar, maand] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam', year: 'numeric', month: '2-digit' }).format(nu).split('-').map(Number);
+  return Math.max(0, (jaar - 2027) * 2 + (maand >= 7 ? 1 : 0));
+}
+/** Eerste dag van een half jaar. */
+export const begin = (p: number) => new Date(Date.UTC(2027 + Math.floor(p / 2), p % 2 ? 6 : 0, 1));
+
+type Kandidaat = {
+  slug: string; provincie: string;
+  /** Een vaste of betaalde prime doet niet mee in de rij. */
+  prime: boolean;
+  /** Een betaalde prime neemt een van de twee plekken over. */
+  betaald: boolean;
+  /** Verborgen zaken houden hun plaats in de rij, zodat de rest niet verspringt, maar krijgen geen beurt. */
+  weg: boolean;
+  gemaakt?: Date;
+};
+
+/** Slugs die nu aan de beurt zijn. De lijst moet op volgorde van binnenkomst staan. */
+export function aanDeBeurt(lijst: Kandidaat[], p = periode()) {
+  const uit = new Set<string>();
+  for (const [, hier] of Map.groupBy(lijst, (k) => k.provincie)) {
+    const plekken = PLEKKEN - hier.filter((k) => k.betaald && !k.weg).length;
+    const rij = hier.filter((k) => !k.prime);
+    /* wie tijdens dit half jaar binnenkomt sluit achteraan, en krijgt alleen meteen een beurt als er een plek leeg is */
+    const nieuw = rij.filter((k) => k.gemaakt && k.gemaakt >= begin(p));
+    const vast = rij.filter((k) => !nieuw.includes(k));
+    const start = vast.length ? (p * PLEKKEN) % vast.length : 0;
+    [...vast.slice(start), ...vast.slice(0, start), ...nieuw].filter((k) => !k.weg).slice(0, Math.max(0, plekken)).forEach((k) => uit.add(k.slug));
+  }
+  return uit;
+}

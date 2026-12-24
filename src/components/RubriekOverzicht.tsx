@@ -1,6 +1,6 @@
 import Link from '@/components/Link';
 import { JsonLd, Kruim, LandKaart, lijstLd, NietMedisch, PraktijkRij } from './Delen';
-import { PrimeBlok, Schakel } from './Rubrieken';
+import { BeurtBlok, PrimeBlok, Schakel } from './Rubrieken';
 import ZoekPlaats from './ZoekPlaats';
 import { landPad, regioPad, rubriekPad } from '@/lib/paden';
 import { leesPlaats, plaatsnaam, volLabel } from '@/lib/plaatsen';
@@ -52,7 +52,7 @@ export default async function RubriekOverzicht({ taal, r, plaats, land: l }: { t
           </div></div>
           <LandKaart taal={taal} begin={thuis} punten={alsPunten(alle)} rubriek={r} />
         </div>
-        <PrimeBlok taal={taal} lijst={alle} /></>
+        <PrimeBlok taal={taal} lijst={alle} /><BeurtBlok taal={taal} lijst={alle} /></>
       ) : null}
       <div className="wrap pagina">
         {kruim}

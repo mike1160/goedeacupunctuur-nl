@@ -3,7 +3,9 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type { Rubriek } from './site';
 import type { Land } from './talen';
 
-export type Punt = { slug: string; naam: string; plaats: string; provincie: string; land: Land; x: number; y: number; prime: boolean };
+export type Punt = { slug: string; naam: string; plaats: string; provincie: string; land: Land; x: number; y: number; prime: boolean; beurt?: boolean };
+/** Alleen vaste en betaalde prime krijgt een grote rode stip; met de gratis plekken erbij zou bijna alles rood zijn. */
+export const groot = (p: { prime: boolean; beurt?: boolean }) => p.prime && !p.beurt;
 export type ProvincieVorm = { naam: string; slug: string; ringen: number[][][]; gaten?: number[][][] };
 export type Scherm = { x: number; y: number; links: boolean };
 type Opties = {
@@ -176,11 +178,11 @@ export function maakKaart(o: Opties) {
     const r = n ? 0.12 + 0.07 * Math.sqrt(n) : 0;
     const v = new THREE.Vector3(p.x + Math.cos(hoek) * r, TOP, -p.y + Math.sin(hoek) * r);
     plek.set(p.slug, v);
-    const s = p.prime ? 1.5 : 1;
+    const s = groot(p) ? 1.5 : 1;
     const b = new THREE.Mesh(bord, wit);
     b.position.copy(v).setY(TOP + 0.01);
     b.scale.set(s, 1, s);
-    const kn = new THREE.Mesh(kern, p.prime ? rood : donker);
+    const kn = new THREE.Mesh(kern, groot(p) ? rood : donker);
     kn.position.copy(v).setY(TOP + 0.025);
     kn.scale.setScalar(s);
     kn.castShadow = true;
@@ -303,8 +305,8 @@ export function maakKaart(o: Opties) {
   const tmp = new THREE.Vector3();
   const tmp2 = new THREE.Vector3();
 
-  const primes = punten.filter((p) => p.prime);
-  const rest = punten.filter((p) => !p.prime).sort((a, b) => ((a.slug.length * 7 + a.naam.charCodeAt(0)) % 13) - ((b.slug.length * 7 + b.naam.charCodeAt(0)) % 13));
+  const primes = punten.filter(groot);
+  const rest = punten.filter((p) => !groot(p)).sort((a, b) => ((a.slug.length * 7 + a.naam.charCodeAt(0)) % 13) - ((b.slug.length * 7 + b.naam.charCodeAt(0)) % 13));
   const reeks: Punt[] = [...primes];
   rest.forEach((p, i) => {
     reeks.push(p);

@@ -3,6 +3,7 @@ import Link from '@/components/Link';
 import { notFound } from 'next/navigation';
 import { aanbod, JsonLd, Kruim, NietMedisch, praktijkLd } from '@/components/Delen';
 import Toneel, { heeftToneel } from '@/components/Toneel';
+import { wisselDatum } from '@/components/Rubrieken';
 import { regioPad, rubriekPad, stadPad } from '@/lib/paden';
 import { allePraktijken, dichtstbij, omschrijving, type Praktijk } from '@/lib/praktijken';
 import { kort, meta } from '@/lib/seo';
@@ -12,6 +13,7 @@ import { taalUit, type MetTaal } from '@/lib/taal';
 import { HTMLTAAL, pad, vul, type Taal } from '@/lib/talen';
 import { TEKST } from '@/teksten';
 import { AFMELDTEKST } from '@/teksten/afmelden';
+import { PRIMETEKST } from '@/teksten/prime';
 import { rubriek, watIsHet } from '@/teksten/rubrieken';
 
 /* Bewaard op het netwerk van Vercel; bij een wijziging in de gids meteen ververst. Dat scheelt rekenwerk en databasegebruik. */
@@ -48,6 +50,7 @@ export default async function PraktijkPagina({ params }: P) {
       <Kruim taal={taal} pad={[[rubriek(eerste, taal).Meerv, pad(taal, rubriekPad(eerste))], [regioNaam(r, taal), regioPad(r, eerste)(taal)], [p.naam, pad(taal, `/praktijk/${p.slug}`)]]} />
       <h1>{p.naam}</h1>
       {p.prime && <span className="zegel">{t.prime}</span>}
+      {p.beurt && <p style={{ margin: '.5rem 0 0' }}>{vul(PRIMETEKST[taal].zaak, { datum: wisselDatum(taal), regio: regioNaam(r, taal) })}</p>}
       <p className="lead" style={{ marginTop: '1rem' }}>{tekst}</p>
       <ul className="filters" aria-label={TEKST[taal].voet.rubrieken}>{p.rubrieken.map((x) => ({ x, s: steden(alle, x).find((y) => y.hier.some((z) => z.slug === p.slug)) })).map(({ x, s }) => s && <li key={`${x}-stad`}><Link href={stadPad(s.slug, x)(taal)}>{rubriek(x, taal).regio({ inRegio: rubriek(x, taal).inStad({ plaats: s.plaats }) })}</Link></li>)}{p.rubrieken.map((x) => <li key={x}><Link href={regioPad(r, x)(taal)}>{rubriek(x, taal).regio({ inRegio: inRegio(r, taal) })}</Link></li>)}</ul>
       <dl className="gegevens">

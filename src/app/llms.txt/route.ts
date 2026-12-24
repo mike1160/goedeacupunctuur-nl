@@ -4,6 +4,7 @@ import { allePraktijken, inRubriek, omschrijving } from '@/lib/praktijken';
 import { inLand, inRegio, regiosVan, RUBRIEKEN, SITE } from '@/lib/site';
 import { LANDEN, pad, TAALNAAM, TALEN } from '@/lib/talen';
 import { TEKST } from '@/teksten';
+import { PRIMETEKST } from '@/teksten/prime';
 import { rubriek, watIsHet } from '@/teksten/rubrieken';
 
 export const revalidate = 43200;
@@ -26,7 +27,9 @@ ${TALEN.map((x) => `- [${TAALNAAM[x]}](${SITE.url}${pad(x, '/')}): ${TEKST[x].me
 
 ## Prime
 
-${alle.filter((p) => p.prime).map((p) => `${regel(p)}. ${omschrijving(p, 'nl')}`).join('\n')}
+${alle.filter((p) => p.prime && !p.beurt).map((p) => `${regel(p)}. ${omschrijving(p, 'nl')}`).join('\n')}
+
+${PRIMETEKST.nl.over}
 
 ${RUBRIEKEN.map((r) => {
     const er = inRubriek(alle, r);

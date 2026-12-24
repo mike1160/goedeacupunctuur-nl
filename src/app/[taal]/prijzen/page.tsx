@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from '@/components/Link';
+import { Rijk } from '@/components/Rijk';
 import { Kruim } from '@/components/Delen';
 import { meta } from '@/lib/seo';
 import { taalUit, type MetTaal } from '@/lib/taal';
 import { pad } from '@/lib/talen';
 import { TEKST } from '@/teksten';
+import { PRIMETEKST } from '@/teksten/prime';
 import { PRIJSTEKST } from '@/teksten/prijzen';
 
 export async function generateMetadata({ params }: MetTaal): Promise<Metadata> {
@@ -28,12 +30,12 @@ export default async function Prijzen({ params }: MetTaal) {
         </section>
         <section aria-labelledby="prime">
           <h2 id="prime">{t.prime}</h2>
-          <p className="prijzen__groot">{t.vraag}</p><p>{t.primePrijs}</p>
+          <p className="prijzen__groot">{t.vraag}</p><p>{t.primePrijs}. {PRIMETEKST[taal].prijs}</p>
           <ul>{t.primePunten.map((p) => <li key={p}>{p}</li>)}</ul>
           <Link className="knop knop--licht" href={pad(taal, '/contact')}>{t.knopPrime}</Link>
         </section>
       </div>
-      <div className="tekst"><h2>{t.hoeKop}</h2><ul>{t.hoe.map((h) => <li key={h}>{h}</li>)}</ul></div>
+      <div className="tekst"><h2 id="betalen">{t.hoeKop}</h2><ul>{[...t.hoe, ...PRIMETEKST[taal].betaalHulp].map((h) => <li key={h}><Rijk t={h} taal={taal} /></li>)}</ul></div>
     </div>
   );
 }

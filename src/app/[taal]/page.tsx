@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from '@/components/Link';
 import { JsonLd, LandKaart, lijstLd, NietMedisch, Silhouet } from '@/components/Delen';
 import { kader, omtrek } from '@/components/Kaartvorm';
-import { PrimeBlok, Schakel } from '@/components/Rubrieken';
+import { BeurtBlok, PrimeBlok, Schakel } from '@/components/Rubrieken';
 import ZoekPlaats from '@/components/ZoekPlaats';
 import { ARTIKELEN } from '@/data/kennis';
 import { KAARTEN } from '@/lib/kaarten';
@@ -76,6 +76,8 @@ export default async function Home({ params }: MetTaal) {
           })}
         </div>
       </div></section>
+
+      <BeurtBlok taal={taal} lijst={alles} />
 
       <section className="band blok" aria-labelledby="mee"><div className="wrap">
         <h2 id="mee">{t.meeKop}</h2>

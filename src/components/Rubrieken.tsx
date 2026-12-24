@@ -1,9 +1,12 @@
 import Link from '@/components/Link';
-import { rubriekPad } from '@/lib/paden';
+import { Rijk } from './Rijk';
+import { begin, periode } from '@/lib/beurt';
+import { regioPad, rubriekPad } from '@/lib/paden';
 import { omschrijving, type Praktijk } from '@/lib/praktijken';
-import { RUBRIEKEN, type Rubriek } from '@/lib/site';
-import { pad, vul, type Taal } from '@/lib/talen';
+import { regioNaam, regiosVan, RUBRIEKEN, type Rubriek } from '@/lib/site';
+import { HTMLTAAL, pad, THUIS, vul, type Taal } from '@/lib/talen';
 import { TEKST } from '@/teksten';
+import { PRIMETEKST } from '@/teksten/prime';
 import { adressen, rubriek } from '@/teksten/rubrieken';
 
 /** Lijntekening per rubriek, in dezelfde stijl als het merk. */
@@ -32,7 +35,7 @@ export function Schakel({ taal, actief, naar }: { taal: Taal; actief: Rubriek; n
 /** Uitgelichte zaken. Een merk met meer adressen krijgt een blok met al zijn vestigingen. */
 export function PrimeBlok({ taal, lijst }: { taal: Taal; lijst: Praktijk[] }) {
   const t = TEKST[taal].home;
-  const groepen = [...Map.groupBy(lijst.filter((p) => p.prime), (p) => p.merk ?? p.naam)].sort(([, a], [, b]) => a.length - b.length);
+  const groepen = [...Map.groupBy(lijst.filter((p) => p.prime && !p.beurt), (p) => p.merk ?? p.naam)].sort(([, a], [, b]) => a.length - b.length);
   if (!groepen.length) return null;
   return (
     <section className="blok" aria-labelledby="prime"><div className="wrap">
@@ -58,6 +61,31 @@ export function PrimeBlok({ taal, lijst }: { taal: Taal; lijst: Praktijk[] }) {
           );
         })}
       </div>
+    </div></section>
+  );
+}
+
+/** Tot wanneer de gratis prime van nu loopt. */
+export const wisselDatum = (taal: Taal) => begin(periode() + 1).toLocaleDateString(HTMLTAAL[taal], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/** De gratis prime plekken van dit half jaar in het land van de bezoeker, per regio. */
+export function BeurtBlok({ taal, lijst }: { taal: Taal; lijst: Praktijk[] }) {
+  const t = PRIMETEKST[taal];
+  const nu = lijst.filter((p) => p.beurt);
+  const regios = regiosVan(THUIS[taal]).map((r) => ({ r, hier: nu.filter((p) => p.provincie === r.slug) })).filter((x) => x.hier.length);
+  if (!regios.length) return null;
+  return (
+    <section className="blok" style={{ paddingTop: 0 }} aria-labelledby="beurt"><div className="wrap">
+      <h2 id="beurt">{t.kop}</h2>
+      <p className="intro"><Rijk t={vul(t.tekst, { datum: wisselDatum(taal) })} taal={taal} /></p>
+      <ul className="beurten">
+        {regios.map(({ r, hier }) => (
+          <li key={r.slug}>
+            <h3><Link href={regioPad(r, hier[0].rubrieken[0])(taal)}>{regioNaam(r, taal)}</Link></h3>
+            {hier.map((p) => <p key={p.slug}><Link href={pad(taal, `/praktijk/${p.slug}`)}>{p.naam}</Link><span>{p.plaats}, {rubriek(p.rubrieken[0], taal).naam}</span></p>)}
+          </li>
+        ))}
+      </ul>
     </div></section>
   );
 }
