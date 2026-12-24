@@ -11,6 +11,7 @@ import { AFMELDTEKST } from '@/teksten/afmelden';
 import { BETAALPAGINA, nieuweRef } from './betalen';
 import { KENMERK, meld } from './meldingen';
 import { magNog } from './rem';
+import { seinZoekmachines } from './zoekmachines';
 import { hash, ipHash, isBeheerder, nieuwToken, startSessie, stopSessie, wachtwoordOk } from './veilig';
 
 export type Staat = {
@@ -98,6 +99,7 @@ export async function meldAan(_: Staat, f: FormData): Promise<Staat> {
     return { melding: x.later, waarden };
   }
   updateTag('praktijken');
+  seinZoekmachines(slug);
   return { klaar: { slug, naam: v.naam, token, plaats: plek.naam } };
 }
 
@@ -111,12 +113,13 @@ export async function wijzig(_: Staat, f: FormData): Promise<Staat> {
   const { fouten, plek } = controleer(v, taal);
   if (Object.keys(fouten).length || !plek) return { fouten, waarden };
   try {
-    const r = await sql(
+    const r = await sql<{ slug: string }>(
       `update praktijken set naam=$2, soort=$3, plaats=$4, provincie=$5, straat=$6, postcode=$7, website=$8, telefoon=$9, omschrijving=$10,
-       behandelingen=$11, contactnaam=$12, email=$13, rubrieken=$14, gewijzigd=now() where token_hash=$1 returning id`,
+       behandelingen=$11, contactnaam=$12, email=$13, rubrieken=$14, gewijzigd=now() where token_hash=$1 returning slug`,
       [hash(token), v.naam, v.rubrieken[0], plek.naam, plek.provincie, v.straat || null, v.postcode || null, v.website || null, v.telefoon || null,
         v.omschrijving, v.behandelingen, v.contactnaam, v.email, v.rubrieken]);
     if (!r.length) return { melding: x.weg, waarden };
+    seinZoekmachines(r[0].slug);
   } catch (e) {
     console.error('Wijzigen mislukt', e);
     return { melding: x.later, waarden };

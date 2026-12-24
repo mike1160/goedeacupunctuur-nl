@@ -18,6 +18,8 @@ English: directory of acupuncture and massage practices, beauty salons, hairdres
 
 De informatie is algemeen en geen medisch advies. Een vermelding is geen aanbeveling of keurmerk. "Prime" is een uitgelichte vermelding, geen kwaliteitsoordeel.
 
+De gids telt nu ${alle.length} zaken: ${RUBRIEKEN.map((r) => `${inRubriek(alle, r).length} ${rubriek(r, 'nl').meerv}`).join(', ')}. Een zaak kan in meer rubrieken staan.
+
 ## Talen
 
 ${TALEN.map((x) => `- [${TAALNAAM[x]}](${SITE.url}${pad(x, '/')}): ${TEKST[x].meta.omschrijving}`).join('\n')}

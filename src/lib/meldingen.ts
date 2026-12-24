@@ -2,6 +2,7 @@ import 'server-only';
 import { after } from 'next/server';
 import { sql } from './db';
 import { nieuwToken } from './veilig';
+import { seinZoekmachines } from './zoekmachines';
 
 /**
  * De gids heeft geen eigen mailserver. We bewaren een melding met een geheim kenmerk en geven alleen dat
@@ -42,5 +43,6 @@ export async function besluit(id: string, keuze: 'ja' | 'nee') {
     if (m.gegevens.bron === 'eigen') await sql('delete from praktijken where slug = $1', [m.gegevens.slug]);
     else await sql('insert into verborgen (slug) values ($1) on conflict do nothing', [m.gegevens.slug]);
   }
+  if (keuze === 'ja' && m.gegevens.slug) seinZoekmachines(m.gegevens.slug);
   return true;
 }

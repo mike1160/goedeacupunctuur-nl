@@ -6,6 +6,7 @@ export const artikelPad = (id: string) => (t: Taal) => pad(t, `/kennis/${artikel
 export const rubriekPad = (r: Rubriek) => `/${RUBRIEKPAD[r]}`;
 export const regioPad = (x: Regio, r: Rubriek = 'acupunctuur') => (t: Taal) => pad(t, `${rubriekPad(r)}/${regioSlug(x, t)}`);
 export const landPad = (l: Land, r: Rubriek = 'acupunctuur') => (t: Taal) => pad(t, `${rubriekPad(r)}/${landSlug(l, t)}`);
+export const stadPad = (slug: string, r: Rubriek) => (t: Taal) => pad(t, `${rubriekPad(r)}/${slug}`);
 /** Voor links in lopende tekst: /kennis/<id> krijgt de vertaalde slug. */
 export const linkIn = (t: Taal) => (vast: string) => {
   const id = vast.match(/^\/kennis\/([a-z-]+)$/)?.[1];

@@ -17,6 +17,7 @@ type Zinnen = {
   land: string; landSeo: string; landLead: string;
   regio: string; regioSeo: string; regioEen: string; regioMeer: string; regioGeen: string; dichtbij: string;
   aantal: [string, string]; aantalLeeg: string; kiesKop: string; kaart: string; tip: string; inland: string; prime: string; adressen: string; en: [string, string];
+  /** pagina van een plaats */ stad: string; stadSeo: string; stadEen: string; stadMeer: string; stadBuurt: string; stadKop: string; steden: string;
 };
 
 const NL_Z: Zinnen = {
@@ -26,6 +27,7 @@ const NL_Z: Zinnen = {
   land: '{Kaal} vinden {inLand}', landSeo: '{Meerv} {inLand}: bekijk ze per regio, op de kaart en op afstand van je woonplaats.', landLead: 'Er {staan} {aantal} {inLand} in de gids. Tik op de kaart of kies een regio.',
   regio: '{Kaal} {inRegio}', regioSeo: '{Meerv} {inRegio}, in en rond {steden}. Met adres, website en aanbod.', regioEen: 'Er staat 1 {een} {inRegio} in de gids, in {plaatsen}.', regioMeer: 'Er staan {n} {meer} {inRegio} in de gids, in {plaatsen}.', regioGeen: 'Er staan nog geen {meer} {inRegio} in de gids. Dit zijn de dichtstbijzijnde, gerekend vanaf {stad}.', dichtbij: 'Dichtbij',
   aantal: ['1 {een}', '{n} {meer}'], aantalLeeg: 'nog geen {meer}', kiesKop: 'Waar let je op?', kaart: 'Kaart van {land} met {meerv}', tip: 'Kijk op de website voor prijzen en openingstijden.', inland: 'Per land', prime: 'Prime', adressen: '{n} adressen', en: ['staat', 'staan'],
+  stad: 'in {plaats}', stadSeo: '{Meerv} in {plaats} en omgeving: {namen}. Met adres, website en afstand.', stadEen: 'In {plaats} staat 1 {een} in de gids: {namen}.', stadMeer: 'In {plaats} staan {n} {meer} in de gids: {namen}.', stadBuurt: 'Binnen 30 kilometer vind je er nog {m}.', stadKop: 'In de buurt van {plaats}', steden: 'Per plaats',
 };
 const NL: Record<Rubriek, Woorden> = {
   acupunctuur: { naam: 'Acupunctuur', enk: 'een acupuncturist', meerv: 'acupuncturisten', een: 'praktijk', meer: 'praktijken', wat: 'een praktijk voor acupunctuur', h1: 'Raak het juiste punt.', gooi: 'Gooi een naald', kies: 'Vraag naar de opleiding en het lidmaatschap van een beroepsvereniging. Dat laatste bepaalt vaak ook of je verzekering meebetaalt.' },
@@ -50,6 +52,7 @@ const DE_Z: Zinnen = {
   land: '{Meerv} {inLand}', landSeo: '{Meerv} {inLand}: nach Region, auf der Karte und nach Entfernung von Ihrem Wohnort.', landLead: 'Im Verzeichnis {staan} {aantal} {inLand}. Tippen Sie auf die Karte oder wählen Sie eine Region.',
   regio: '{Meerv} {inRegio}', regioSeo: '{Meerv} {inRegio}, in und um {steden}. Mit Adresse, Website und Angebot.', regioEen: 'Im Verzeichnis steht 1 {een} {inRegio}, in {plaatsen}.', regioMeer: 'Im Verzeichnis stehen {n} {meer} {inRegio}, in {plaatsen}.', regioGeen: 'Im Verzeichnis stehen noch keine {meer} {inRegio}. Das sind die nächstgelegenen, gemessen ab {stad}.', dichtbij: 'In der Nähe',
   aantal: ['1 {een}', '{n} {meer}'], aantalLeeg: 'noch keine {meer}', kiesKop: 'Worauf achten Sie?', kaart: 'Karte mit {meerv}: {land}', tip: 'Preise und Öffnungszeiten finden Sie auf der Website.', inland: 'Nach Land', prime: 'Prime', adressen: '{n} Adressen', en: ['steht', 'stehen'],
+  stad: 'in {plaats}', stadSeo: '{Meerv} in {plaats} und Umgebung: {namen}. Mit Adresse, Website und Entfernung.', stadEen: 'In {plaats} steht 1 {een} im Verzeichnis: {namen}.', stadMeer: 'In {plaats} stehen {n} {meer} im Verzeichnis: {namen}.', stadBuurt: 'Im Umkreis von 30 Kilometern finden Sie noch {m}.', stadKop: 'In der Nähe von {plaats}', steden: 'Nach Ort',
 };
 const DE: Record<Rubriek, Woorden> = {
   acupunctuur: { naam: 'Akupunktur', enk: 'eine Akupunkturpraxis', meerv: 'Akupunkturpraxen', een: 'Praxis', meer: 'Praxen', wat: 'eine Praxis für Akupunktur', h1: 'Genau auf den Punkt.', gooi: 'Nadel werfen', kies: 'Fragen Sie nach Ausbildung und Qualifikation. Davon hängt oft auch ab, ob Ihre Kasse oder Versicherung zahlt.' },
@@ -66,6 +69,7 @@ const FR_Z: Zinnen = {
   land: '{Meerv} {inLand}', landSeo: '{Meerv} {inLand} : par région, sur la carte et par distance depuis votre commune.', landLead: 'Le guide compte {aantal} {inLand}. Touchez la carte ou choisissez une région.',
   regio: '{Meerv} {inRegio}', regioSeo: '{Meerv} {inRegio}, à {steden} et environs. Adresse, site web et prestations.', regioEen: 'Le guide compte 1 {een} {inRegio}, à {plaatsen}.', regioMeer: 'Le guide compte {n} {meer} {inRegio}, à {plaatsen}.', regioGeen: 'Le guide ne compte pas encore de {een} {inRegio}. Voici les adresses les plus proches, en partant de {stad}.', dichtbij: 'À proximité',
   aantal: ['1 {een}', '{n} {meer}'], aantalLeeg: 'pas encore de {een}', kiesKop: 'À quoi faire attention ?', kaart: 'Carte des {meerv} : {land}', tip: 'Les tarifs et les horaires figurent sur le site web.', inland: 'Par pays', prime: 'Prime', adressen: '{n} adresses', en: ['', ''],
+  stad: 'à {plaats}', stadSeo: '{Meerv} à {plaats} et environs : {namen}. Adresse, site web et distance.', stadEen: 'À {plaats}, le guide compte 1 {een} : {namen}.', stadMeer: 'À {plaats}, le guide compte {n} {meer} : {namen}.', stadBuurt: 'Dans un rayon de 30 kilomètres, vous en trouverez encore {m}.', stadKop: 'Près de {plaats}', steden: 'Par commune',
 };
 const FR: Record<Rubriek, Woorden> = {
   acupunctuur: { naam: 'Acupuncture', enk: 'un acupuncteur', meerv: 'acupuncteurs', een: 'cabinet', meer: 'cabinets', wat: "cabinet d'acupuncture", h1: 'Visez juste.', gooi: 'Lancer une aiguille', kies: "Renseignez-vous sur la formation et l'affiliation à une association professionnelle. Celle-ci détermine souvent si votre mutualité intervient." },
@@ -90,6 +94,8 @@ export function rubriek(r: Rubriek, taal: Taal) {
     titel: maak(z.titel)(), alle: maak(z.alle)(), seo: maak(z.seo)(), lead: maak(z.lead)(), Meerv: vast.Meerv,
     bij: maak(z.bij), kaart: maak(z.kaart), land: maak(z.land), landSeo: maak(z.landSeo), regio: maak(z.regio), regioSeo: maak(z.regioSeo),
     landLead: (inLand: string, n: number) => maak(z.landLead)({ inLand, aantal: aantal(n), staan: z.en[n === 1 ? 0 : 1] }),
+    steden: z.steden, inStad: maak(z.stad), stadKop: maak(z.stadKop), stadSeo: maak(z.stadSeo),
+    stadLead: (n: number, m: number, plaats: string, namen: string) => maak(n > 1 ? z.stadMeer : z.stadEen)({ n, plaats, namen }) + (m ? ` ${maak(z.stadBuurt)({ m })}` : ''),
     regioLead: (n: number, x: Record<string, string>) => maak(n > 1 ? z.regioMeer : n ? z.regioEen : z.regioGeen)({ ...x, n }),
   };
 }

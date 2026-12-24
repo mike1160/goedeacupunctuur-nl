@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { aanbod, JsonLd, Kruim, NietMedisch, praktijkLd } from '@/components/Delen';
 import Toneel, { heeftToneel } from '@/components/Toneel';
-import { regioPad, rubriekPad } from '@/lib/paden';
+import { regioPad, rubriekPad, stadPad } from '@/lib/paden';
 import { allePraktijken, dichtstbij, omschrijving, type Praktijk } from '@/lib/praktijken';
-import { meta } from '@/lib/seo';
+import { kort, meta } from '@/lib/seo';
+import { steden } from '@/lib/steden';
 import { inRegio, isZorg, regioNaam, regioVan } from '@/lib/site';
 import { taalUit, type MetTaal } from '@/lib/taal';
-import { pad, vul, type Taal } from '@/lib/talen';
+import { HTMLTAAL, pad, vul, type Taal } from '@/lib/talen';
 import { TEKST } from '@/teksten';
 import { AFMELDTEKST } from '@/teksten/afmelden';
 import { rubriek, watIsHet } from '@/teksten/rubrieken';
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const p = await vind(params);
   if (!p) return {};
   const t = TEKST[taal];
-  return meta(taal, `/praktijk/${p.slug}`, `${p.naam}, ${p.rubrieken.map((r) => taal === 'de' ? rubriek(r, taal).naam : rubriek(r, taal).naam.toLowerCase()).join(', ')} ${t.praktijk.in} ${p.plaats}`, (omschrijving(p, taal) || `${standaard(p, taal)} ${t.praktijk.adres}, ${t.praktijk.website.toLowerCase()}, ${t.praktijk.aanbod.toLowerCase()}.`).slice(0, 158));
+  return meta(taal, `/praktijk/${p.slug}`, `${p.naam}, ${new Intl.ListFormat(HTMLTAAL[taal]).format(p.rubrieken.map((r) => taal === 'de' ? rubriek(r, taal).naam : rubriek(r, taal).naam.toLowerCase()))} ${t.praktijk.in} ${p.plaats}`, kort(omschrijving(p, taal) || `${standaard(p, taal)} ${t.praktijk.adres}, ${t.praktijk.website.toLowerCase()}, ${t.praktijk.aanbod.toLowerCase()}.`, 158));
 }
 
 export default async function PraktijkPagina({ params }: P) {
@@ -36,7 +37,8 @@ export default async function PraktijkPagina({ params }: P) {
   const eerste = p.rubrieken[0];
   const r = regioVan(p.provincie)!;
   const tekst = omschrijving(p, taal) || standaard(p, taal);
-  const buren = dichtstbij((await allePraktijken()).filter((q) => q.slug !== p.slug && q.rubrieken.some((x) => p.rubrieken.includes(x))), p).slice(0, 3);
+  const alle = await allePraktijken();
+  const buren = dichtstbij(alle.filter((q) => q.slug !== p.slug && q.rubrieken.some((x) => p.rubrieken.includes(x))), p).slice(0, 3);
   const adres = [p.straat, [p.postcode, p.plaats].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const rel = p.bron === 'eigen' ? 'ugc noopener' : 'noopener';
   return (
@@ -47,7 +49,7 @@ export default async function PraktijkPagina({ params }: P) {
       <h1>{p.naam}</h1>
       {p.prime && <span className="zegel">{t.prime}</span>}
       <p className="lead" style={{ marginTop: '1rem' }}>{tekst}</p>
-      <ul className="filters" aria-label={TEKST[taal].voet.rubrieken}>{p.rubrieken.map((x) => <li key={x}><Link href={regioPad(r, x)(taal)}>{rubriek(x, taal).regio({ inRegio: inRegio(r, taal) })}</Link></li>)}</ul>
+      <ul className="filters" aria-label={TEKST[taal].voet.rubrieken}>{p.rubrieken.map((x) => ({ x, s: steden(alle, x).find((y) => y.hier.some((z) => z.slug === p.slug)) })).map(({ x, s }) => s && <li key={`${x}-stad`}><Link href={stadPad(s.slug, x)(taal)}>{rubriek(x, taal).regio({ inRegio: rubriek(x, taal).inStad({ plaats: s.plaats }) })}</Link></li>)}{p.rubrieken.map((x) => <li key={x}><Link href={regioPad(r, x)(taal)}>{rubriek(x, taal).regio({ inRegio: inRegio(r, taal) })}</Link></li>)}</ul>
       <dl className="gegevens">
         <dt>{t.adres}</dt><dd>{adres}<br /><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.naam} ${adres}`)}`} rel="noopener">{t.route}</a></dd>
         <dt>{t.aanbod}</dt><dd>{aanbod(p, taal)}</dd>
