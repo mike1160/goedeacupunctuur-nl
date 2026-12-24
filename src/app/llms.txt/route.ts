@@ -1,31 +1,46 @@
 import { ARTIKELEN } from '@/data/kennis';
-import { allePraktijken } from '@/lib/praktijken';
-import { PROVINCIES, SITE, SOORTEN } from '@/lib/site';
+import { artikelPad, landPad, regioPad, rubriekPad } from '@/lib/paden';
+import { allePraktijken, inRubriek, omschrijving } from '@/lib/praktijken';
+import { inLand, inRegio, regiosVan, RUBRIEKEN, SITE } from '@/lib/site';
+import { LANDEN, pad, TAALNAAM, TALEN } from '@/lib/talen';
+import { TEKST } from '@/teksten';
+import { rubriek, watIsHet } from '@/teksten/rubrieken';
 
 export const dynamic = 'force-dynamic';
 export async function GET() {
   const alle = await allePraktijken();
-  const regel = (p: (typeof alle)[number]) => `- [${p.naam}](${SITE.url}/praktijk/${p.slug}): ${SOORTEN[p.soort].toLowerCase()} in ${p.plaats}${p.website ? `, ${p.website}` : ''}`;
+  const regel = (p: (typeof alle)[number]) => `- [${p.naam}](${SITE.url}/praktijk/${p.slug}): ${watIsHet(p.rubrieken, 'nl')} in ${p.plaats}${p.website ? `, ${p.website}` : ''}`;
   const t = `# Goede Acupunctuur
 
-> Landelijke Nederlandse gids voor acupunctuur en massage. Bezoekers vinden praktijken per provincie of op afstand van hun woonplaats. Praktijken melden zich gratis aan. De site bevat ook algemene informatie over acupunctuur, met bronnen.
+> Gids voor acupunctuur, massage, schoonheidssalons, kappers en barbiers in Nederland, België en Duitsland. Elke rubriek heeft een eigen pagina per land en regio, en zoeken op afstand van een woonplaats. Zaken melden zich zelf aan. De site legt ook uit wat verzekeringen en ziekenfondsen per land vergoeden, met bronnen. Beschikbaar in het Nederlands, Vlaams, Duits en Frans.
+
+English: directory of acupuncture and massage practices, beauty salons, hairdressers and barbers in the Netherlands, Belgium and Germany, with sourced information on reimbursement per country.
 
 De informatie is algemeen en geen medisch advies. Een vermelding is geen aanbeveling of keurmerk. "Prime" is een uitgelichte vermelding, geen kwaliteitsoordeel.
 
-## Prime praktijken
+## Talen
 
-${alle.filter((p) => p.prime).map((p) => `${regel(p)}. ${p.omschrijving ?? ''}`).join('\n')}
+${TALEN.map((x) => `- [${TAALNAAM[x]}](${SITE.url}${pad(x, '/')}): ${TEKST[x].meta.omschrijving}`).join('\n')}
 
-${PROVINCIES.map((pr) => `## Acupuncturisten in ${pr.naam}\n\n${[`- [Overzicht ${pr.naam}](${SITE.url}/acupuncturisten/${pr.slug})`, ...alle.filter((p) => p.provincie === pr.slug).map(regel)].join('\n')}`).join('\n\n')}
+## Prime
 
-## Uitleg over acupunctuur
+${alle.filter((p) => p.prime).map((p) => `${regel(p)}. ${omschrijving(p, 'nl')}`).join('\n')}
 
-${ARTIKELEN.map((a) => `- [${a.titel}](${SITE.url}/kennis/${a.slug}): ${a.kort}`).join('\n')}
-- [Veelgestelde vragen](${SITE.url}/veelgestelde-vragen): korte antwoorden over pijn, vergoeding, veiligheid en kiezen
+${RUBRIEKEN.map((r) => {
+    const er = inRubriek(alle, r);
+    const x = rubriek(r, 'nl');
+    return [`## ${x.Meerv}\n\n${x.kies}\n\n- [${x.alle}](${SITE.url}${pad('nl', rubriekPad(r))})`, ...LANDEN.map((l) => `### ${x.Meerv} ${inLand(l, 'nl')}\n\n${[
+      `- [Overzicht en kaart](${SITE.url}${landPad(l, r)('nl')})`,
+      ...regiosVan(l).flatMap((g) => { const hier = er.filter((p) => p.provincie === g.slug); return hier.length ? [`- [${x.regio({ inRegio: inRegio(g, 'nl') })}](${SITE.url}${regioPad(g, r)('nl')})`, ...hier.map((p) => `  ${regel(p)}`)] : []; }),
+    ].join('\n')}`)].join('\n\n');
+  }).join('\n\n')}
 
-## Voor praktijken
+${TALEN.map((x) => `## ${TEKST[x].kennis.titel} (${TAALNAAM[x]})\n\n${ARTIKELEN[x].map((a) => `- [${a.titel}](${SITE.url}${artikelPad(a.id)(x)}): ${a.kort}`).join('\n')}\n- [${TEKST[x].voet.vragen}](${SITE.url}${pad(x, '/veelgestelde-vragen')})`).join('\n\n')}
 
-- [Praktijk aanmelden](${SITE.url}/aanmelden): direct online, ${SITE.actie}
+## Voor praktijken en salons
+
+- [Aanmelden](${SITE.url}/aanmelden): de eerste 12 maanden gratis
+- [Prijzen](${SITE.url}/prijzen): daarna € 19 per jaar exclusief btw, geen automatische verlenging
 - [Over deze gids](${SITE.url}/over): herkomst van vermeldingen, volgorde en regels
 
 ## Optional

@@ -1,25 +1,40 @@
 'use client';
 import { useRef, useState } from 'react';
+import type { Land, Taal } from '@/lib/talen';
 
-let lijst: Promise<string[]> | null = null;
-const haal = (): Promise<string[]> => (lijst ??= fetch('/plaatsen').then((r) => r.json() as Promise<string[]>).catch(() => { lijst = null; return []; }));
+const lijsten = new Map<string, Promise<string[]>>();
+const haal = (taal: Taal, land: Land) => {
+  const k = `${taal}/${land}`;
+  let l = lijsten.get(k);
+  if (!l) {
+    l = fetch(`/plaatsen/${k}`).then((r) => r.json() as Promise<string[]>).catch(() => { lijsten.delete(k); return []; });
+    lijsten.set(k, l);
+  }
+  return l;
+};
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const zoek = (alle: string[], n: string) => [...alle.filter((p) => norm(p).startsWith(n)), ...alle.filter((p) => !norm(p).startsWith(n) && norm(p).includes(n))];
 
-/** Plaatsveld met suggesties. Werkt zonder JavaScript als gewoon tekstveld. */
-export default function PlaatsInvoer({ id, waarde, ...rest }: { id: string; waarde?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+type Props = { id: string; taal: Taal; landen: Land[]; waarde?: string } & React.InputHTMLAttributes<HTMLInputElement>;
+/** Plaatsveld met suggesties; zoekt eerst in het eerste land. Werkt zonder JavaScript als gewoon tekstveld. */
+export default function PlaatsInvoer({ id, taal, landen, waarde, ...rest }: Props) {
   const [opties, setOpties] = useState<string[]>([]);
   const laatste = useRef('');
   const typ = async (t: string) => {
     laatste.current = t;
     if (t.trim().length < 2) return setOpties([]);
-    const alle = await haal();
-    if (laatste.current !== t) return;
     const n = norm(t);
-    setOpties([...alle.filter((p) => norm(p).startsWith(n)), ...alle.filter((p) => !norm(p).startsWith(n) && norm(p).includes(n))].slice(0, 10));
+    const uit: string[] = [];
+    for (const land of landen) {
+      uit.push(...zoek(await haal(taal, land), n));
+      if (laatste.current !== t) return;
+      if (uit.length >= 10) break;
+    }
+    setOpties([...new Set(uit)].slice(0, 10));
   };
   return (
     <>
-      <input id={id} name="plaats" defaultValue={waarde} autoComplete="off" list={`${id}-lijst`} onFocus={() => void haal()} onChange={(e) => void typ(e.target.value)} {...rest} />
+      <input id={id} name="plaats" defaultValue={waarde} autoComplete="off" list={`${id}-lijst`} onFocus={() => void haal(taal, landen[0])} onChange={(e) => void typ(e.target.value)} {...rest} />
       <datalist id={`${id}-lijst`}>{opties.map((o) => <option key={o} value={o} />)}</datalist>
     </>
   );

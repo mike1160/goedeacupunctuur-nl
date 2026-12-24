@@ -27,6 +27,15 @@ create table if not exists praktijken (
   gemaakt timestamptz not null default now(),
   gewijzigd timestamptz not null default now()
 );
+alter table praktijken add column if not exists rubrieken text[] not null default '{}';
+alter table praktijken add column if not exists verloopt timestamptz not null default now() + interval '12 months';
+create table if not exists betalingen (
+  ref text primary key,
+  slug text not null,
+  order_id text,
+  betaald timestamptz,
+  gemaakt timestamptz not null default now()
+);
 create index if not exists praktijken_ip on praktijken (ip_hash, gemaakt);
 create table if not exists berichten (
   id bigserial primary key,

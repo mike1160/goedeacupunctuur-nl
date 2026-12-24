@@ -1,0 +1,13 @@
+import { ARTIKELEN, artikel } from '@/data/kennis';
+import { landSlug, regioSlug, RUBRIEKPAD, type Regio, type Rubriek } from './site';
+import { pad, type Land, type Taal } from './talen';
+
+export const artikelPad = (id: string) => (t: Taal) => pad(t, `/kennis/${artikel(id, t).slug}`);
+export const rubriekPad = (r: Rubriek) => `/${RUBRIEKPAD[r]}`;
+export const regioPad = (x: Regio, r: Rubriek = 'acupunctuur') => (t: Taal) => pad(t, `${rubriekPad(r)}/${regioSlug(x, t)}`);
+export const landPad = (l: Land, r: Rubriek = 'acupunctuur') => (t: Taal) => pad(t, `${rubriekPad(r)}/${landSlug(l, t)}`);
+/** Voor links in lopende tekst: /kennis/<id> krijgt de vertaalde slug. */
+export const linkIn = (t: Taal) => (vast: string) => {
+  const id = vast.match(/^\/kennis\/([a-z-]+)$/)?.[1];
+  return id && ARTIKELEN.nl.some((a) => a.id === id) ? artikelPad(id)(t) : pad(t, vast);
+};

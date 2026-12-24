@@ -1,20 +1,20 @@
 import { ARTIKELEN, BIJGEWERKT } from '@/data/kennis';
-import { VRAGEN } from '@/data/vragen';
+import { artikelPad } from '@/lib/paden';
 import { SITE } from '@/lib/site';
+import { TAALNAAM, type Taal } from '@/lib/talen';
+import { TEKST } from '@/teksten';
+import type { Deel } from '@/teksten/nl';
 
 export const dynamic = 'force-static';
+const kaal = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+const rij = (r: string[]) => `| ${r.join(' | ')} |`;
+const deel = (d: Deel) => [`### ${d.kop}`, ...(d.p ?? []), d.lijst?.map((l) => `- ${l}`).join('\n'), d.tabel && [rij(d.tabel.kop), rij(d.tabel.kop.map(() => '---')), ...d.tabel.rijen.map(rij)].join('\n')].filter(Boolean).join('\n\n');
 export function GET() {
   const t = `# Goede Acupunctuur: alle informatie over acupunctuur
 
-> Algemene informatie, geen medisch advies. Bijgewerkt op ${BIJGEWERKT}. Bron: ${SITE.url}/kennis
+> Algemene informatie, geen medisch advies. Bijgewerkt op ${BIJGEWERKT}. Nederlands, Duits en Frans.
 
-${ARTIKELEN.map((a) => `# ${a.titel}\n\nBron: ${SITE.url}/kennis/${a.slug}\n\n${a.delen.map((d) => `## ${d.kop}\n\n${[...(d.p ?? []), ...(d.lijst ? [d.lijst.map((l) => `- ${l}`).join('\n')] : [])].join('\n\n')}`).join('\n\n')}${a.bronnen ? `\n\nBronnen:\n${a.bronnen.map(([n, u]) => `- ${n}: ${u}`).join('\n')}` : ''}`).join('\n\n---\n\n')}
-
----
-
-# Veelgestelde vragen
-
-${VRAGEN.map((v) => `## ${v.v}\n\n${v.a}`).join('\n\n')}
+${(['nl', 'de', 'fr'] as Taal[]).map((x) => `# ${TAALNAAM[x]}\n\n${ARTIKELEN[x].map((a) => `## ${a.titel}\n\n${SITE.url}${artikelPad(a.id)(x)}\n\n${kaal(a.delen.map(deel).join('\n\n'))}${a.bronnen ? `\n\n${TEKST[x].kennis.bronnen}:\n${a.bronnen.map(([n, u]) => `- ${n}: ${u}`).join('\n')}` : ''}`).join('\n\n')}\n\n## ${TEKST[x].voet.vragen}\n\n${TEKST[x].vragen.map((v) => `### ${v.v}\n\n${v.a}`).join('\n\n')}`).join('\n\n---\n\n')}
 `;
   return new Response(t, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }

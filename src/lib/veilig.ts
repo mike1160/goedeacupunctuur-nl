@@ -9,7 +9,7 @@ export const nieuwToken = () => randomBytes(24).toString('base64url');
 export async function ipHash() {
   const h = await headers();
   const ip = h.get('x-real-ip') || h.get('x-forwarded-for')?.split(',')[0]?.trim() || 'lokaal';
-  return hash(`${new Date().toISOString().slice(0, 10)}|${process.env.ADMIN_PASSWORD ?? 'zout'}|${ip}`).slice(0, 32);
+  return hash(`${new Date().toISOString().slice(0, 10)}|${process.env.ADMIN_PASSWORD || process.env.DATABASE_URL || 'zout'}|${ip}`).slice(0, 32);
 }
 
 const NAAM = 'ga_beheer';
