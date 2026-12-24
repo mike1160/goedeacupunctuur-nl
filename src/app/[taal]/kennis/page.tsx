@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { Kruim, NietMedisch } from '@/components/Delen';
 import { ARTIKELEN, VERZEKERAARS } from '@/data/kennis';
 import { artikelPad, verzekeraarPad } from '@/lib/paden';

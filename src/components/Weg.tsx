@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { useParams } from 'next/navigation';
 import { isTaal, type Taal } from '@/lib/talen';
 export default function Weg({ per }: { per: Record<Taal, { titel: string; tekst: string; knop: string; pad: string }> }) {

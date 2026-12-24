@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { JsonLd, LandKaart, lijstLd, NietMedisch, Silhouet } from '@/components/Delen';
 import { kader, omtrek } from '@/components/Kaartvorm';
 import { PrimeBlok, Schakel } from '@/components/Rubrieken';

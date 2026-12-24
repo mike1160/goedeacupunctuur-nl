@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { Kruim } from '@/components/Delen';
 import { meta } from '@/lib/seo';
 import { taalUit, type MetTaal } from '@/lib/taal';

@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { useEffect, useRef, useState } from 'react';
 import type { maakKaart, ProvincieVorm, Punt } from '@/lib/kaart3d';
 import type { Rubriek } from '@/lib/site';
@@ -82,7 +82,7 @@ export default function Kaart({ pijl, punten, land, landen, prik, praktijkPad, t
     <div className={`kaart${aan ? ' kaart--klaar' : ''}`}>
       <nav className="landen" aria-label={t.landen}>
         {landen.map((l) => (
-          <Link key={l.land} href={l.pad} hrefLang={l.taal} scroll={false} prefetch={false} aria-current={l.land === land ? 'true' : undefined}>{l.naam}</Link>
+          <Link key={l.land} href={l.pad} hrefLang={l.taal} scroll={false} aria-current={l.land === land ? 'true' : undefined}>{l.naam}</Link>
         ))}
       </nav>
       <div className="kaart__veld">

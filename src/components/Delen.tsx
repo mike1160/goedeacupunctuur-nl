@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import type { Praktijk } from '@/lib/praktijken';
 import { KAARTEN } from '@/lib/kaarten';
 import { artikelPad, landPad, linkIn, rubriekPad } from '@/lib/paden';

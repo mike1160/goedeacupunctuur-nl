@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { rubriekPad } from '@/lib/paden';
 import { omschrijving, type Praktijk } from '@/lib/praktijken';
 import { RUBRIEKEN, type Rubriek } from '@/lib/site';

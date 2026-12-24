@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { notFound } from 'next/navigation';
 import { aanbod, JsonLd, Kruim, NietMedisch, praktijkLd } from '@/components/Delen';
 import Toneel, { heeftToneel } from '@/components/Toneel';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { JsonLd, Kruim, LandKaart, lijstLd, NietMedisch, PraktijkRij } from './Delen';
 import { PrimeBlok, Schakel } from './Rubrieken';
 import ZoekPlaats from './ZoekPlaats';

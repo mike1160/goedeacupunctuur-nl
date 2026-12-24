@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { JsonLd, Merk, vergoedingPad } from '@/components/Delen';
 import TaalKiezer from '@/components/TaalKiezer';
 import { LETTERS } from '@/lib/letters';

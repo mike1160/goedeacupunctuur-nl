@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { meldAan, meldAf, stuurBericht, wijzig, type Staat } from '@/lib/acties';
 import { behandeling, behandelingenVan, landNaam, RUBRIEKEN, type Rubriek } from '@/lib/site';
