@@ -6,7 +6,7 @@ import { adresIn, alternatieven, type Pagina } from '@/lib/seo';
 import { REGIOS, RUBRIEKEN, SITE } from '@/lib/site';
 import { LANDEN, TALEN } from '@/lib/talen';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 43200;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const maak = (p: Pagina, extra = {}) => TALEN.map((t) => ({ url: SITE.url + adresIn(p, t), alternates: { languages: alternatieven(p, SITE.url) }, ...extra }));
   const alle = await allePraktijken();

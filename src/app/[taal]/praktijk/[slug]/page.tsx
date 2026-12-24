@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { aanbod, JsonLd, Kruim, NietMedisch, praktijkLd } from '@/components/Delen';
+import Toneel, { heeftToneel } from '@/components/Toneel';
 import { regioPad, rubriekPad } from '@/lib/paden';
 import { allePraktijken, dichtstbij, omschrijving, type Praktijk } from '@/lib/praktijken';
 import { meta } from '@/lib/seo';
@@ -9,9 +10,12 @@ import { inRegio, isZorg, regioNaam, regioVan } from '@/lib/site';
 import { taalUit, type MetTaal } from '@/lib/taal';
 import { pad, vul, type Taal } from '@/lib/talen';
 import { TEKST } from '@/teksten';
+import { AFMELDTEKST } from '@/teksten/afmelden';
 import { rubriek, watIsHet } from '@/teksten/rubrieken';
 
-export const dynamic = 'force-dynamic';
+/* Bewaard op het netwerk van Vercel; bij een wijziging in de gids meteen ververst. Dat scheelt rekenwerk en databasegebruik. */
+export const revalidate = 43200;
+export const generateStaticParams = () => [];
 type P = MetTaal<{ slug: string }>;
 const vind = async (params: P['params']) => { const { slug } = await params; return (await allePraktijken()).find((p) => p.slug === slug); };
 const standaard = (p: Praktijk, taal: Taal) => vul(TEKST[taal].praktijk.standaard, { naam: p.naam, wat: watIsHet(p.rubrieken, taal), plaats: p.plaats, regio: regioNaam(regioVan(p.provincie)!, taal) });
@@ -36,7 +40,9 @@ export default async function PraktijkPagina({ params }: P) {
   const adres = [p.straat, [p.postcode, p.plaats].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const rel = p.bron === 'eigen' ? 'ugc noopener' : 'noopener';
   return (
-    <div className="wrap smal pagina">
+    <>
+    {heeftToneel(p.slug) && <Toneel slug={p.slug} teken={p.teken} />}
+    <div className={`wrap smal pagina${heeftToneel(p.slug) ? ' pagina--toneel' : ''}`}>
       <Kruim taal={taal} pad={[[rubriek(eerste, taal).Meerv, pad(taal, rubriekPad(eerste))], [regioNaam(r, taal), regioPad(r, eerste)(taal)], [p.naam, pad(taal, `/praktijk/${p.slug}`)]]} />
       <h1>{p.naam}</h1>
       {p.prime && <span className="zegel">{t.prime}</span>}
@@ -51,9 +57,11 @@ export default async function PraktijkPagina({ params }: P) {
       {p.website && <a className="knop" href={p.website} rel={rel}>{t.naarSite}</a>}
       {p.rubrieken.some(isZorg) && <NietMedisch taal={taal} />}
       <p>{p.bron === 'eigen' ? t.eigen : t.basis} {t.fout} <Link href={`${pad(taal, '/contact')}?praktijk=${encodeURIComponent(p.naam)}`}>{t.laatWeten}</Link>.</p>
+      <p>{AFMELDTEKST[taal].vraag} <Link href={`${pad(taal, '/afmelden')}?zaak=${p.slug}`} rel="nofollow" prefetch={false}>{AFMELDTEKST[taal].link}</Link>.</p>
       <h2 style={{ fontSize: '1.6rem', margin: '2.6rem 0 1rem' }}>{t.buurt}</h2>
       <ul className="artikelen">{buren.map(({ p: b }) => <li key={b.slug}><Link href={pad(taal, `/praktijk/${b.slug}`)}><h3>{b.naam}</h3><p>{b.plaats}</p></Link></li>)}</ul>
       <JsonLd data={praktijkLd(p, taal, tekst)} />
     </div>
+    </>
   );
 }

@@ -1,5 +1,5 @@
 'use server';
-import { updateTag } from 'next/cache';
+import { refresh, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { sql, heeftDb } from './db';
 import { allePraktijken } from './praktijken';
@@ -7,7 +7,10 @@ import { leesPlaats } from './plaatsen';
 import { BEHANDELINGEN, isRubriek } from './site';
 import { isLand, isTaal, pad, slugify, THUIS, vul, type Land, type Taal } from './talen';
 import { TEKST } from '@/teksten';
+import { AFMELDTEKST } from '@/teksten/afmelden';
 import { BETAALPAGINA, nieuweRef } from './betalen';
+import { KENMERK, meld } from './meldingen';
+import { magNog } from './rem';
 import { hash, ipHash, isBeheerder, nieuwToken, startSessie, stopSessie, wachtwoordOk } from './veilig';
 
 export type Staat = {
@@ -77,7 +80,7 @@ export async function meldAan(_: Staat, f: FormData): Promise<Staat> {
   try {
     const ip = await ipHash();
     const [{ n }] = await sql<{ n: number }>("select count(*)::int n from praktijken where ip_hash = $1 and gemaakt > now() - interval '1 day'", [ip]);
-    if (n >= 5) return { melding: x.teveel, waarden };
+    if (n >= 5 || !(await magNog('aanmelding'))) return { melding: x.teveel, waarden };
     const host = (u?: string | null) => (u ? new URL(u).hostname.replace(/^www\./, '') : '');
     const alle = await allePraktijken();
     const dubbel = alle.find((p) => p.provincie === plek.provincie &&
@@ -98,7 +101,9 @@ export async function meldAan(_: Staat, f: FormData): Promise<Staat> {
   return { klaar: { slug, naam: v.naam, token, plaats: plek.naam } };
 }
 
-export async function wijzig(token: string, _: Staat, f: FormData): Promise<Staat> {
+export async function wijzig(_: Staat, f: FormData): Promise<Staat> {
+  const token = String(f.get('token') ?? '');
+  if (!KENMERK.test(token)) return {};
   const v = lees(f);
   const taal = taalVan(f);
   const x = TEKST[taal].fout;
@@ -129,10 +134,41 @@ export async function verleng(token: string, taal: Taal) {
   redirect(`${BETAALPAGINA}?${new URLSearchParams({ ref, zaak: p.naam, taal })}`);
 }
 
-export async function verwijder(token: string, taal: Taal) {
-  await sql('delete from praktijken where token_hash = $1', [hash(token)]);
-  updateTag('praktijken');
-  redirect(`${pad(isTaal(taal) ? taal : 'nl', '/aanmelden')}?verwijderd=1`);
+/** Een afmelding wordt pas uitgevoerd na goedkeuring op allesis.nl. Tot die tijd blijft de vermelding staan. */
+const loopt = async (slug: string) => (await sql("select 1 from meldingen where soort = 'afmelding' and besluit is null and gegevens->>'slug' = $1", [slug])).length > 0;
+
+export async function meldAf(_: Staat, f: FormData): Promise<Staat> {
+  const slug = String(f.get('slug') ?? '');
+  const token = String(f.get('token') ?? '');
+  const taal = taalVan(f);
+  const x = TEKST[taal].fout;
+  const t = (k: string, m: number) => String(f.get(k) ?? '').replace(/[\u0000-\u001f<>]+/g, ' ').trim().slice(0, m);
+  let v = { naam: t('naam', 80), email: t('email', 160).toLowerCase(), reden: t('reden', 600) };
+  if (f.get('bedrijf_fax')) return { melding: 'ok' };
+  try {
+    const p = (await allePraktijken()).find((y) => y.slug === slug);
+    const [eigen] = await sql<{ naam: string; plaats: string; contactnaam: string; email: string; token_hash: string }>('select naam, plaats, contactnaam, email, token_hash from praktijken where slug = $1', [slug]);
+    if (!p && !eigen) return { melding: AFMELDTEKST[taal].onbekend, waarden: v };
+    const viaLink = Boolean(token && eigen && eigen.token_hash === hash(token));
+    if (viaLink) v = { ...v, naam: eigen.contactnaam, email: eigen.email };
+    const fouten: Record<string, string> = {};
+    if (v.naam.length < 2) fouten.naam = x.jeNaam;
+    if (!mailOk(v.email)) fouten.email = x.email;
+    if (Object.keys(fouten).length) return { fouten, waarden: v };
+    if (await loopt(slug)) return { melding: 'ok' };
+    if (!(await magNog('afmelding'))) return { melding: x.teveel, waarden: v };
+    const domein = p?.website && new URL(p.website).hostname.replace(/^www\./, '');
+    const bewijs = viaLink ? 'Ja: aangevraagd via de persoonlijke link van de eigenaar.'
+      : eigen?.email === v.email ? 'Waarschijnlijk: het e-mailadres is hetzelfde als bij de aanmelding. Dat adres is niet gecontroleerd.'
+        : domein && v.email.endsWith(`@${domein}`) ? `Waarschijnlijk: het e-mailadres hoort bij hun website (${domein}). Dat adres is niet gecontroleerd.`
+          : 'Onbekend: controleer dit zelf, bijvoorbeeld door de zaak te bellen.';
+    await meld('afmelding', { slug, bron: eigen ? 'eigen' : 'basis', zaak: eigen?.naam ?? p?.naam, plaats: eigen?.plaats ?? p?.plaats, website: p?.website, telefoon: p?.telefoon, naam: v.naam, email: v.email, tekst: v.reden, eigenaar: bewijs });
+  } catch (e) {
+    console.error('Afmelden mislukt', e);
+    return { melding: x.later, waarden: v };
+  }
+  if (token) refresh();
+  return { melding: 'ok' };
 }
 
 export async function stuurBericht(_: Staat, f: FormData): Promise<Staat> {
@@ -148,8 +184,9 @@ export async function stuurBericht(_: Staat, f: FormData): Promise<Staat> {
   try {
     const ip = await ipHash();
     const [{ n }] = await sql<{ n: number }>("select count(*)::int n from berichten where ip_hash = $1 and gemaakt > now() - interval '1 day'", [ip]);
-    if (n >= 8) return { fouten: { bericht: x.teveel }, waarden: v };
+    if (n >= 8 || !(await magNog('bericht'))) return { fouten: { bericht: x.teveel }, waarden: v };
     await sql('insert into berichten (soort, naam, email, praktijk, bericht, ip_hash) values ($1,$2,$3,$4,$5,$6)', [v.soort, v.naam, v.email, v.praktijk || null, v.bericht, ip]);
+    await meld('bericht', { onderwerp: v.soort, naam: v.naam, email: v.email, zaak: v.praktijk, tekst: v.bericht });
   } catch (e) {
     console.error('Bericht mislukt', e);
     return { fouten: { bericht: x.later }, waarden: v };

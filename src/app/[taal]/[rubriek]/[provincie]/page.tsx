@@ -15,7 +15,9 @@ import { HTMLTAAL, pad, vul, type Land, type Taal } from '@/lib/talen';
 import { TEKST } from '@/teksten';
 import { rubriek } from '@/teksten/rubrieken';
 
-export const dynamic = 'force-dynamic';
+/* Bewaard op het netwerk van Vercel; bij een wijziging in de gids meteen ververst. Dat scheelt rekenwerk en databasegebruik. */
+export const revalidate = 43200;
+export const generateStaticParams = () => [];
 type P = MetTaal<{ rubriek: string; provincie: string }>;
 async function lees(params: P['params']) {
   const taal = await taalUit(params);

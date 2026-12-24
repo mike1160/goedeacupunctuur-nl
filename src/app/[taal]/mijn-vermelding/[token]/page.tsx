@@ -1,15 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { PraktijkFormulier } from '@/components/Formulier';
-import { verleng, verwijder } from '@/lib/acties';
+import { AfmeldFormulier, PraktijkFormulier } from '@/components/Formulier';
+import { verleng } from '@/lib/acties';
 import { heeftDb, sql } from '@/lib/db';
 import { plaatsLabel } from '@/lib/plaatsen';
 import { regioVan } from '@/lib/site';
 import { taalUit, type MetTaal } from '@/lib/taal';
 import { HTMLTAAL, pad, vul } from '@/lib/talen';
+import { KENMERK } from '@/lib/meldingen';
 import { hash } from '@/lib/veilig';
 import { TEKST } from '@/teksten';
+import { AFMELDTEKST } from '@/teksten/afmelden';
 import { PRIJSTEKST } from '@/teksten/prijzen';
 import { namen } from '@/teksten/rubrieken';
 
@@ -21,9 +23,11 @@ export default async function Mijn({ params }: MetTaal<{ token: string }>) {
   const taal = await taalUit(params);
   const { token } = await params;
   const { mijn: t, form } = TEKST[taal];
-  if (!heeftDb()) notFound();
+  if (!heeftDb() || !KENMERK.test(token)) notFound();
   const [r] = await sql<Record<string, string>>('select * from praktijken where token_hash = $1', [hash(token)]);
   if (!r) notFound();
+  const a = AFMELDTEKST[taal];
+  const [af] = await sql<{ gemaakt: Date }>("select gemaakt from meldingen where soort = 'afmelding' and besluit is null and gegevens->>'slug' = $1", [r.slug]);
   const { slug, status, naam, straat, postcode, website, telefoon, omschrijving, behandelingen, contactnaam, email } = r;
   const k = PRIJSTEKST[taal];
   const oud: Record<string, string[]> = { beide: ['acupunctuur', 'massage'] };
@@ -41,11 +45,13 @@ export default async function Mijn({ params }: MetTaal<{ token: string }>) {
         </section>
       )}
       <PraktijkFormulier taal={taal} x={form} soorten={namen(taal)} token={token} begin={{ naam, rubrieken, straat, postcode, website, telefoon, omschrijving, behandelingen, contactnaam, email, land: regioVan(r.provincie)?.land, plaats: plaatsLabel(r.plaats, r.provincie, taal) }} />
-      <details className="vraag" style={{ marginTop: '3rem' }}>
-        <summary>{t.weg}</summary>
-        <p>{t.wegTekst}</p>
-        <form action={verwijder.bind(null, token, taal)} style={{ paddingBottom: '1.4rem' }}><button className="knop knop--zegel">{t.wegKnop}</button></form>
-      </details>
+      {af ? <p className="let-op" role="status" style={{ marginTop: '3rem' }}>{vul(a.loopt, { datum: af.gemaakt.toLocaleDateString(HTMLTAAL[taal], { day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' }) })}</p> : (
+        <details className="vraag" style={{ marginTop: '3rem' }}>
+          <summary>{a.kop}</summary>
+          <p>{a.lead} {a.uitleg}</p>
+          <AfmeldFormulier taal={taal} slug={slug} token={token} a={a} />
+        </details>
+      )}
     </div>
   );
 }

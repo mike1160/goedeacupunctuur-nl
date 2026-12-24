@@ -24,6 +24,7 @@ export const SEGMENT: Record<string, Partial<Record<Taal, string>>> = {
   kennis: { de: 'wissen', fr: 'infos' },
   'veelgestelde-vragen': { de: 'haeufige-fragen', fr: 'questions' },
   aanmelden: { de: 'eintragen', fr: 'inscription' },
+  afmelden: { de: 'abmelden', fr: 'retrait' },
   over: { de: 'ueber', fr: 'a-propos' },
   contact: { de: 'kontakt' },
   disclaimer: { de: 'haftungsausschluss', fr: 'avertissement' },

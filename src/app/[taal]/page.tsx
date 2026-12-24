@@ -15,7 +15,8 @@ import { LANDEN, pad, THUIS, vul } from '@/lib/talen';
 import { TEKST } from '@/teksten';
 import { rubriek } from '@/teksten/rubrieken';
 
-export const dynamic = 'force-dynamic';
+/* Bewaard op het netwerk van Vercel; bij een wijziging in de gids meteen ververst. Dat scheelt rekenwerk en databasegebruik. */
+export const revalidate = 43200;
 export async function generateMetadata({ params }: MetTaal): Promise<Metadata> {
   const taal = await taalUit(params);
   const m = TEKST[taal].meta;

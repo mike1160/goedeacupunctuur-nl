@@ -50,6 +50,16 @@ create table if not exists berichten (
   ip_hash text,
   gemaakt timestamptz not null default now()
 );
+create table if not exists meldingen (
+  id text primary key,
+  soort text not null,
+  gegevens jsonb not null,
+  sleutel text unique,
+  gemaild timestamptz,
+  besluit text,
+  besloten timestamptz,
+  gemaakt timestamptz not null default now()
+);
 create table if not exists verborgen (slug text primary key, gemaakt timestamptz not null default now());
 create table if not exists pogingen (ip_hash text not null, gemaakt timestamptz not null default now());
 `;

@@ -32,7 +32,7 @@ const uitDb = unstable_cache(
     return { rijen, weg: weg.map((w) => w.slug) };
   },
   ['praktijken-v3'],
-  { tags: ['praktijken'], revalidate: 300 },
+  { tags: ['praktijken'], revalidate: 86400 },
 );
 
 const metPlek = <T extends { plaats: string; provincie: string }>(p: T) => {

@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
       ...vertaald.map(({ t, vast, eigen }) => ({ source: `/${t}/${eigen}/:rest*`, destination: `/${t}/${vast}/:rest*` })),
       { source: '/', destination: '/nl' },
       { source: '/:rest((?!(?:nl|vl|de|fr|beheer|plaatsen|api|_next|_vercel)(?:/|$))[^.]*)', destination: '/nl/:rest' },
+      { source: '/:t(nl|vl|de|fr)/:rubriek', has: [{ type: 'query' as const, key: 'plaats' }], destination: '/:t/zoek/:rubriek' },
     ],
     afterFiles: [],
     fallback: [],

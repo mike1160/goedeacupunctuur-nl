@@ -1,10 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { useActionState, useEffect, useRef, useState } from 'react';
-import { meldAan, stuurBericht, wijzig, type Staat } from '@/lib/acties';
+import { meldAan, meldAf, stuurBericht, wijzig, type Staat } from '@/lib/acties';
 import { behandeling, behandelingenVan, landNaam, RUBRIEKEN, type Rubriek } from '@/lib/site';
 import { isLand, LANDEN, pad, THUIS, vul, type Land, type Taal } from '@/lib/talen';
 import type { Teksten } from '@/teksten';
+import type { AFMELDTEKST } from '@/teksten/afmelden';
 import PlaatsInvoer from './PlaatsInvoer';
 import { Rijk } from './Rijk';
 
@@ -31,7 +32,8 @@ function useNaarFout(staat: Staat) {
 }
 
 export function PraktijkFormulier({ taal, x, soorten, token, begin, basisUrl }: Basis & { soorten: Record<Rubriek, string>; token?: string; begin?: W; basisUrl?: string }) {
-  const [staat, actie, bezig] = useActionState(token ? wijzig.bind(null, token) : meldAan, {} as Staat);
+  /* Geen .bind() in deze onderdelen: zonder JavaScript blijft de server dan eindeloos rekenen. Vaste gegevens gaan mee als verborgen veld. */
+  const [staat, actie, bezig] = useActionState(token ? wijzig : meldAan, {} as Staat);
   const ref = useNaarFout(staat);
   const klaar = useRef<HTMLDivElement>(null);
   useEffect(() => { if (staat.klaar) { klaar.current?.focus({ preventScroll: true }); klaar.current?.scrollIntoView({ block: 'center', behavior: 'instant' }); } }, [staat.klaar]);
@@ -59,6 +61,7 @@ export function PraktijkFormulier({ taal, x, soorten, token, begin, basisUrl }: 
   return (
     <form className="form" action={actie} ref={ref} noValidate key={JSON.stringify(staat.waarden ?? 0)}>
       <input type="hidden" name="taal" value={taal} />
+      {token && <input type="hidden" name="token" value={token} />}
       <Veld naam="naam" label={x.naam} fout={f.naam}><input {...inv('naam')} autoComplete="organization" maxLength={90} /></Veld>
       <fieldset>
         <legend>{x.soort}</legend>
@@ -118,6 +121,30 @@ export function ContactFormulier({ taal, x, praktijk }: Basis & { praktijk?: str
       <Veld naam="bericht" label={x.bericht} hulp={x.berichtHulp} fout={f.bericht}><textarea {...inv('bericht')} maxLength={3000} /></Veld>
       <div className="pot" aria-hidden="true"><label>Fax<input name="bedrijf_fax" tabIndex={-1} autoComplete="off" /></label></div>
       <div><button className="knop" disabled={bezig}>{bezig ? x.versturen : x.verstuur}</button></div>
+    </form>
+  );
+}
+
+/** Vraagt een afmelding aan. Met de persoonlijke link kennen we de eigenaar al en is een klik genoeg. */
+export function AfmeldFormulier({ taal, a, slug, token = null }: { taal: Taal; a: (typeof AFMELDTEKST)[Taal]; slug: string; token?: string | null }) {
+  const [staat, actie, bezig] = useActionState(meldAf, {} as Staat);
+  const ref = useNaarFout(staat);
+  const f = staat.fouten ?? {};
+  const w = staat.waarden ?? {};
+  if (staat.melding === 'ok') return <div className="gelukt" role="status"><h2>{a.klaarKop}</h2><p style={{ margin: '.8rem 0 0' }}>{a.klaar}</p></div>;
+  const inv = (k: string) => ({ id: `af-${k}`, name: k, defaultValue: (w[k] as string) ?? '', 'aria-invalid': f[k] ? (true as const) : undefined, 'aria-describedby': f[k] ? `af-${k}-fout` : undefined });
+  return (
+    <form className="form" action={actie} ref={ref} noValidate key={JSON.stringify(staat.waarden ?? 0)} style={{ paddingBottom: '1.4rem' }}>
+      <input type="hidden" name="taal" value={taal} /><input type="hidden" name="slug" value={slug} />
+      {token && <input type="hidden" name="token" value={token} />}
+      {!token && <div className="rij">
+        <Veld naam="af-naam" label={a.naam} fout={f.naam}><input {...inv('naam')} autoComplete="name" /></Veld>
+        <Veld naam="af-email" label={a.email} hulp={a.emailHulp} fout={f.email}><input {...inv('email')} type="email" autoComplete="email" /></Veld>
+      </div>}
+      <Veld naam="af-reden" label={a.reden}><textarea {...inv('reden')} maxLength={600} style={{ minHeight: '5.5rem' }} /></Veld>
+      <div className="pot" aria-hidden="true"><label>Fax<input name="bedrijf_fax" tabIndex={-1} autoComplete="off" /></label></div>
+      {staat.melding && <p role="status" className="fout"><strong>{staat.melding}</strong></p>}
+      <div><button className="knop knop--zegel" disabled={bezig}>{bezig ? a.bezig : a.knop}</button></div>
     </form>
   );
 }

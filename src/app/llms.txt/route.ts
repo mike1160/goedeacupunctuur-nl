@@ -6,7 +6,7 @@ import { LANDEN, pad, TAALNAAM, TALEN } from '@/lib/talen';
 import { TEKST } from '@/teksten';
 import { rubriek, watIsHet } from '@/teksten/rubrieken';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 43200;
 export async function GET() {
   const alle = await allePraktijken();
   const regel = (p: (typeof alle)[number]) => `- [${p.naam}](${SITE.url}/praktijk/${p.slug}): ${watIsHet(p.rubrieken, 'nl')} in ${p.plaats}${p.website ? `, ${p.website}` : ''}`;
