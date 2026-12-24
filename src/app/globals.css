@@ -336,3 +336,4 @@ footer.voet { background: var(--inkt); color: #cbd7ef; padding-block: 3.2rem 2.4
 .pagina--toneel { padding-top: 1.4rem; }
 @media (max-width: 700px) { .toneel { --h: 48svh; min-height: 19rem; } .toneel__golf { height: 5.6rem; } .toneel__golf--voor { bottom: -2.6rem; } .toneel__bord { --d: 9.5rem; bottom: 2.6rem; } }
 @media (prefers-reduced-motion: reduce) { .toneel * { animation: none !important; } }
+#zoek-plaats { scroll-margin-top: 45vh; }

@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Land, Taal } from '@/lib/talen';
 
 const lijsten = new Map<string, Promise<string[]>>();
@@ -20,6 +20,9 @@ type Props = { id: string; taal: Taal; landen: Land[]; waarde?: string } & React
 export default function PlaatsInvoer({ id, taal, landen, waarde, ...rest }: Props) {
   const [opties, setOpties] = useState<string[]>([]);
   const laatste = useRef('');
+  const veld = useRef<HTMLInputElement>(null);
+  /* wie via een link naar het zoekveld komt, kan meteen typen */
+  useEffect(() => { if (location.hash === `#${id}`) veld.current?.focus(); }, [id]);
   const typ = async (t: string) => {
     laatste.current = t;
     if (t.trim().length < 2) return setOpties([]);
@@ -34,7 +37,7 @@ export default function PlaatsInvoer({ id, taal, landen, waarde, ...rest }: Prop
   };
   return (
     <>
-      <input id={id} name="plaats" defaultValue={waarde} autoComplete="off" list={`${id}-lijst`} onFocus={() => void haal(taal, landen[0])} onChange={(e) => void typ(e.target.value)} {...rest} />
+      <input ref={veld} id={id} name="plaats" defaultValue={waarde} autoComplete="off" list={`${id}-lijst`} onFocus={() => void haal(taal, landen[0])} onChange={(e) => void typ(e.target.value)} {...rest} />
       <datalist id={`${id}-lijst`}>{opties.map((o) => <option key={o} value={o} />)}</datalist>
     </>
   );

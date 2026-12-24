@@ -3,6 +3,7 @@ import Link from '@/components/Link';
 import { JsonLd, LandKaart, lijstLd, NietMedisch, Silhouet } from '@/components/Delen';
 import { kader, omtrek } from '@/components/Kaartvorm';
 import { BeurtBlok, PrimeBlok, Schakel } from '@/components/Rubrieken';
+import { Rijk } from '@/components/Rijk';
 import ZoekPlaats from '@/components/ZoekPlaats';
 import { ARTIKELEN } from '@/data/kennis';
 import { KAARTEN } from '@/lib/kaarten';
@@ -104,7 +105,7 @@ export default async function Home({ params }: MetTaal) {
 
       <section className="blok" style={{ paddingTop: 0 }} aria-labelledby="vragen"><div className="wrap">
         <h2 id="vragen" style={{ marginBottom: '1.6rem' }}>{t.vragen}</h2>
-        {vragen.slice(0, 5).map((v) => <details className="vraag" key={v.v}><summary>{v.v}</summary><p>{v.a}</p></details>)}
+        {vragen.slice(0, 5).map((v) => <details className="vraag" key={v.v}><summary>{v.v}</summary><p><Rijk t={v.a} taal={taal} /></p></details>)}
         <p style={{ marginTop: '1.4rem' }}><Link href={pad(taal, '/veelgestelde-vragen')}>{t.alleVragen}</Link></p>
       </div></section>
 

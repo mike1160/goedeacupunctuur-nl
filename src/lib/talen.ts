@@ -41,5 +41,7 @@ export function pad(taal: Taal, p: string) {
   return ((taal === 'nl' ? '' : `/${taal}`) + (deel ? `/${deel}` : '') + rest) || '/';
 }
 export const vul = (s: string, w: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(w[k] ?? ''));
+/** Tekst zonder de [links](/pad), voor zoekmachines en platte tekst. */
+export const kaal = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
 export const slugify = (s: string) =>
   s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

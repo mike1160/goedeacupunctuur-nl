@@ -20,7 +20,7 @@ const vl: Teksten = {
   form: { ...nl.form, plaats: 'Gemeente', websiteVb: 'www.jouwpraktijk.be' },
   fout: { ...nl.fout, website: 'Dit webadres klopt niet. Voorbeeld: www.jouwpraktijk.be' },
   vragen: [
-    { v: 'Hoe vind ik een acupuncturist in mijn buurt?', a: 'Vul bovenaan de site je gemeente in. Je ziet dan de praktijken op volgorde van afstand, ook als de dichtstbijzijnde net over de grens ligt. Je kunt ook je provincie kiezen, op de kaart of in de lijst.' },
+    { v: 'Hoe vind ik een acupuncturist in mijn buurt?', a: '[Vul je gemeente in](/acupuncturisten#zoek-plaats). Je ziet dan de praktijken op volgorde van afstand, ook als de dichtstbijzijnde net over de grens ligt. Je kunt ook je provincie kiezen, op de kaart of in de lijst.' },
     nl.vragen[1],
     { v: 'Betaalt het ziekenfonds acupunctuur terug?', a: 'De verplichte ziekteverzekering betaalt acupunctuur niet als aparte behandeling terug. Sommige ziekenfondsen komen tussen via hun aanvullende voordelen, vaak rond 10 euro per sessie en tot een maximum per jaar. Er verandert op dit moment veel: Solidaris stopte in juli 2026 en Helan stopt op 1 januari 2027. Vraag het dus na bij je eigen ziekenfonds.' },
     { v: 'Hoe kies ik een goede acupuncturist?', a: 'Vraag naar de opleiding, het lidmaatschap van een beroepsvereniging, de verzekering en de prijs. Een goede behandelaar vraagt naar je medische voorgeschiedenis en medicatie, belooft geen genezing en stuurt je door naar je huisarts als dat nodig is.' },

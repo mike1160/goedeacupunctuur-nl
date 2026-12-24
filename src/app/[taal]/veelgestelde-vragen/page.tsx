@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { JsonLd, Kruim, NietMedisch } from '@/components/Delen';
+import { Rijk } from '@/components/Rijk';
 import { meta } from '@/lib/seo';
 import { taalUit, type MetTaal } from '@/lib/taal';
-import { HTMLTAAL, pad } from '@/lib/talen';
+import { HTMLTAAL, kaal, pad } from '@/lib/talen';
 import { TEKST } from '@/teksten';
 
 const VAST = '/veelgestelde-vragen';
@@ -18,9 +19,9 @@ export default async function Vragen({ params }: MetTaal) {
     <div className="wrap smal pagina">
       <Kruim taal={taal} pad={[[p.kop, pad(taal, VAST)]]} />
       <h1>{p.kop}</h1>
-      <div className="tekst">{vragen.map((v) => <section key={v.v}><h2 style={{ fontSize: '1.4rem' }}>{v.v}</h2><p>{v.a}</p></section>)}</div>
+      <div className="tekst">{vragen.map((v) => <section key={v.v}><h2 style={{ fontSize: '1.4rem' }}>{v.v}</h2><p><Rijk t={v.a} taal={taal} /></p></section>)}</div>
       <NietMedisch taal={taal} />
-      <JsonLd data={{ '@type': 'FAQPage', inLanguage: HTMLTAAL[taal], mainEntity: vragen.map((v) => ({ '@type': 'Question', name: v.v, acceptedAnswer: { '@type': 'Answer', text: v.a } })) }} />
+      <JsonLd data={{ '@type': 'FAQPage', inLanguage: HTMLTAAL[taal], mainEntity: vragen.map((v) => ({ '@type': 'Question', name: v.v, acceptedAnswer: { '@type': 'Answer', text: kaal(v.a) } })) }} />
     </div>
   );
 }
