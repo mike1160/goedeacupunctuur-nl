@@ -44,6 +44,7 @@ export default async function Home({ params }: MetTaal) {
         <LandKaart taal={taal} begin={thuis} punten={alsPunten(alle)} rubriek="acupunctuur" />
       </div>
 
+      <div id="provlijst" className="wrap provlijst" aria-live="polite" />
       <PrimeBlok taal={taal} lijst={alles} />
 
       <section className="blok" style={{ paddingTop: 0 }} aria-labelledby="prov"><div className="wrap">

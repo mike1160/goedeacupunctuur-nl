@@ -80,6 +80,7 @@ async function LandPagina({ taal, land, r }: { taal: Taal; land: Land; r: Rubrie
         </div></div>
         <LandKaart taal={taal} begin={land} punten={alsPunten(hier)} vast rubriek={r} />
       </div>
+      <div id="provlijst" className="wrap provlijst" aria-live="polite" />
       <div className="wrap pagina">
         <Kruim taal={taal} pad={[[x.Meerv, pad(taal, rubriekPad(r))], [landNaam(land, taal), landPad(land, r)(taal)]]} />
         <nav aria-label={gids.regios}><ul className="filters">{regiosVan(land).filter((s) => hier.some((p) => p.provincie === s.slug)).map((s) => <li key={s.slug}><Link href={regioPad(s, r)(taal)}>{regioNaam(s, taal)}</Link></li>)}</ul></nav>

@@ -52,6 +52,7 @@ export default async function RubriekOverzicht({ taal, r, plaats, land: l }: { t
           </div></div>
           <LandKaart taal={taal} begin={thuis} punten={alsPunten(alle)} rubriek={r} />
         </div>
+        <div id="provlijst" className="wrap provlijst" aria-live="polite" />
         <PrimeBlok taal={taal} lijst={alle} /><BeurtBlok taal={taal} lijst={alle} /></>
       ) : null}
       <div className="wrap pagina">

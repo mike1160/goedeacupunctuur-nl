@@ -10,7 +10,7 @@ export type ProvincieVorm = { naam: string; slug: string; ringen: number[][][]; 
 export type Scherm = { x: number; y: number; links: boolean };
 type Opties = {
   canvas: HTMLCanvasElement; land: Land; pijl: Rubriek; punten: Punt[]; provincies: ProvincieVorm[]; stil: boolean;
-  bijRaak: (p: Punt | null) => void; bijPlek: (s: Scherm) => void; bijZweef: (provincie: string | null) => void;
+  bijRaak: (p: Punt | null) => void; bijPlek: (s: Scherm) => void; bijZweef: (provincie: string | null) => void; /** een provincie of een punt erin is aangetikt */ bijProvincie: (slug: string) => void;
   /** aandeel van de breedte dat de kaart naar rechts schuift */
   schuif: () => number;
   /** telefoon: kleinere naald die in beeld blijft, en een camera die meebeweegt */
@@ -410,6 +410,7 @@ export function maakKaart(o: Opties) {
   const los = (e: PointerEvent) => {
     if (!neer || Math.hypot(e.clientX - neer.x, e.clientY - neer.y) > 8) return;
     const w = wat(e);
+    if (w.prov) o.bijProvincie(w.prov);
     if (w.p) prik(w.p.slug);
     else if (w.prov) prikProvincie(w.prov);
   };

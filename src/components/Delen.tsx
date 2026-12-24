@@ -1,8 +1,8 @@
 import Link from '@/components/Link';
-import type { Praktijk } from '@/lib/praktijken';
+import { allePraktijken, type Praktijk } from '@/lib/praktijken';
 import { KAARTEN } from '@/lib/kaarten';
-import { artikelPad, landPad, linkIn, rubriekPad } from '@/lib/paden';
-import { behandeling, landNaam, regioNaam, regioVan, regiosVan, SITE, type Regio, type Rubriek } from '@/lib/site';
+import { artikelPad, landPad, linkIn, regioPad, rubriekPad } from '@/lib/paden';
+import { behandeling, inRegio, landNaam, regioNaam, regioVan, regiosVan, SITE, type Regio, type Rubriek } from '@/lib/site';
 import { HTMLTAAL, LANDEN, landTaal, pad, vul, type Land, type Taal } from '@/lib/talen';
 import type { Punt } from '@/lib/kaart3d';
 import { TEKST } from '@/teksten';
@@ -25,12 +25,27 @@ export function Silhouet({ r, taal, punten = [] }: { r: Regio; taal: Taal; punte
   );
 }
 
+const LIJST_NL = { ook: 'Ook {inRegio}', meer: 'Meer over deze zaken {inRegio}', leeg: 'In deze rubriek staat hier nog geen zaak in de gids.' };
+const LIJSTTEKST: Record<Taal, typeof LIJST_NL> = {
+  nl: LIJST_NL, vl: LIJST_NL,
+  de: { ook: 'Außerdem {inRegio}', meer: 'Mehr zu diesen Betrieben {inRegio}', leeg: 'In dieser Rubrik gibt es hier noch keinen Eintrag.' },
+  fr: { ook: 'Aussi {inRegio}', meer: 'En savoir plus sur ces établissements {inRegio}', leeg: "Aucun établissement de cette rubrique n'est encore inscrit ici." },
+};
+
 /** De grote kaart. Een ander land kiezen opent dezelfde pagina in de taal van dat land. */
-export function LandKaart({ taal, begin, punten, vast, rubriek: r }: { taal: Taal; begin: Land; punten: Punt[]; vast?: boolean; rubriek: Rubriek }) {
+export async function LandKaart({ taal, begin, punten, vast, rubriek: r }: { taal: Taal; begin: Land; punten: Punt[]; vast?: boolean; rubriek: Rubriek }) {
   const x = rubriek(r, taal);
   const t = { ...TEKST[taal].kaart, gooi: x.gooi };
+  const l = LIJSTTEKST[taal];
+  const zaken = (await allePraktijken()).filter((p) => p.land === begin).map((p) => ({
+    slug: p.slug, naam: p.naam, plek: [p.straat, p.plaats].filter(Boolean).join(', '), provincie: p.provincie, prime: p.prime, wat: aanbod(p, taal), hier: p.rubrieken.includes(r),
+  }));
+  const provincies = Object.fromEntries(regiosVan(begin).map((s) => {
+    const w = { inRegio: inRegio(s, taal) };
+    return [s.slug, { kop: `${x.Meerv} ${w.inRegio}`, ook: vul(l.ook, w), pad: regioPad(s, r)(taal), meer: vul(l.meer, w), leeg: l.leeg }];
+  }));
   return (
-    <Kaart pijl={r} land={begin} punten={punten.filter((p) => p.land === begin)} t={t} prik={Object.fromEntries(regiosVan(begin).map((s) => [s.slug, vul(t.prik, { regio: regioNaam(s, taal) })]))} praktijkPad={pad(taal, '/praktijk')}
+    <Kaart pijl={r} land={begin} punten={punten.filter((p) => p.land === begin)} t={t} prik={Object.fromEntries(regiosVan(begin).map((s) => [s.slug, vul(t.prik, { regio: regioNaam(s, taal) })]))} zaken={zaken} provincies={provincies} praktijkPad={pad(taal, '/praktijk')}
       landen={(vast ? LANDEN : [begin, ...LANDEN.filter((l) => l !== begin)]).map((l) => { const n = landTaal(l, taal); return { land: l, naam: landNaam(l, taal), taal: HTMLTAAL[n], pad: vast ? landPad(l, r)(n) : pad(n, r === 'acupunctuur' ? '/' : rubriekPad(r)) }; })}>
       <VlakkeKaart vormen={KAARTEN[begin]} punten={punten.filter((p) => p.land === begin)} label={x.kaart({ land: landNaam(begin, taal) })} />
     </Kaart>

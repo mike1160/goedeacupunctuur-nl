@@ -6,7 +6,7 @@ import type { Basis } from './praktijken';
  */
 const barber = (stad: string, plaats: string, provincie: string, straat: string, postcode: string, telefoon: string): Basis => ({
   slug: `barberstation-${stad}`, naam: `The Barberstation ${plaats === "'s-Hertogenbosch" ? 'Den Bosch' : plaats}`, plaats, provincie, straat, postcode, telefoon,
-  website: `https://www.barberstation.nl/barberstation-${stad}/`, rubrieken: ['barbiers'], prime: true, merk: 'The Barberstation', behandelingen: ['Heren knippen', 'Scheren', 'Baard trimmen'],
+  website: `https://www.barberstation.nl/barberstation-${stad}/`, rubrieken: ['barbiers'], prime: provincie !== 'noord-brabant', merk: 'The Barberstation', behandelingen: ['Heren knippen', 'Scheren', 'Baard trimmen'],
   omschrijving: 'The Barberstation is een barbershop alleen voor heren. Je kunt er terecht om je te laten knippen en scheren, in een zaak met authentiek meubilair, muziek en een kop koffie of een koud biertje. De eerste zaak opende in 2013.',
   vertaald: {
     de: 'The Barberstation ist ein Barbershop nur für Herren. Hier lassen Sie sich die Haare schneiden und rasieren, zwischen alten Möbeln, mit Musik und einem Kaffee oder kalten Bier. Der erste Laden eröffnete 2013.',
@@ -17,7 +17,7 @@ const barber = (stad: string, plaats: string, provincie: string, straat: string,
 export const SALONS: Basis[] = [
   {
     slug: 'voque-beauty-boutique-boesingheliede', naam: 'Voque Beauty Boutique', plaats: 'Boesingheliede', provincie: 'noord-holland', straat: 'Schipholweg 817', postcode: '2143 CA', telefoon: '+31 6 27449504',
-    website: 'https://voquebeautyboutique.com', rubrieken: ['schoonheid'], prime: true, behandelingen: ['Gezichtsbehandeling', 'Pedicure', 'Manicure', 'Harsen', 'Wenkbrauwen en wimpers'],
+    website: 'https://voquebeautyboutique.com', rubrieken: ['schoonheid'], behandelingen: ['Gezichtsbehandeling', 'Pedicure', 'Manicure', 'Harsen', 'Wenkbrauwen en wimpers'],
     omschrijving: 'Voque Beauty Boutique is de schoonheidssalon van Wendy Inglis in Boesingheliede, tussen Haarlem en Hoofddorp. Je kunt er terecht voor gezichtsbehandelingen met hannah, pedicure, manicure, harsen en je wenkbrauwen en wimpers. Afspraken maak je online.',
     vertaald: {
       de: 'Voque Beauty Boutique ist das Kosmetikstudio von Wendy Inglis in Boesingheliede, zwischen Haarlem und Hoofddorp. Angeboten werden Gesichtsbehandlungen mit hannah, Pediküre, Maniküre, Waxing sowie Augenbrauen und Wimpern. Termine vereinbaren Sie online.',

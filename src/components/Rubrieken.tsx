@@ -68,7 +68,7 @@ export function PrimeBlok({ taal, lijst }: { taal: Taal; lijst: Praktijk[] }) {
 /** Tot wanneer de gratis prime van nu loopt. */
 export const wisselDatum = (taal: Taal) => begin(periode() + 1).toLocaleDateString(HTMLTAAL[taal], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-/** De gratis prime plekken van dit half jaar in het land van de bezoeker, per regio. */
+/** De gratis prime plekken van nu in het land van de bezoeker, per regio. */
 export function BeurtBlok({ taal, lijst }: { taal: Taal; lijst: Praktijk[] }) {
   const t = PRIMETEKST[taal];
   const nu = lijst.filter((p) => p.beurt);

@@ -1,6 +1,8 @@
 'use client';
 import Link from '@/components/Link';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import ProvincieLijst, { type Provincie, type Zaak } from './ProvincieLijst';
 import type { maakKaart, ProvincieVorm, Punt } from '@/lib/kaart3d';
 import type { Rubriek } from '@/lib/site';
 import type { Land } from '@/lib/talen';
@@ -17,6 +19,8 @@ type Props = {
   landen: { land: Land; naam: string; taal: string; pad: string }[];
   /** tekst per regio als je eroverheen beweegt */
   prik: Record<string, string>;
+  /** alle zaken in dit land, voor de lijst onder de kaart */
+  zaken: Zaak[]; provincies: Record<string, Provincie>;
   /** adres van de praktijkpagina's in deze taal, zonder slug */
   praktijkPad: string;
   /** vlakke kaart van het land, zichtbaar zonder WebGL of JavaScript */
@@ -25,7 +29,7 @@ type Props = {
 const SMAL = 900;
 
 /** 3D-kaart van een land, met links naar de andere landen. */
-export default function Kaart({ pijl, punten, land, landen, prik, praktijkPad, t, children }: Props) {
+export default function Kaart({ pijl, punten, land, landen, prik, zaken, provincies, praktijkPad, t, children }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const kaartje = useRef<HTMLDivElement>(null);
   const kaart = useRef<ReturnType<typeof maakKaart> | null>(null);
@@ -35,6 +39,15 @@ export default function Kaart({ pijl, punten, land, landen, prik, praktijkPad, t
   const [pauze, setPauze] = useState(false);
   const [zweef, setZweef] = useState<string | null>(null);
   const [stil, setStil] = useState(false);
+  const [gekozen, setGekozen] = useState<{ slug: string; plek: HTMLElement } | null>(null);
+  const smalPlek = useRef<HTMLDivElement>(null);
+
+  /* breng de lijst in beeld, maar laat een deel van de kaart staan */
+  useEffect(() => {
+    if (!gekozen) return;
+    const over = gekozen.plek.getBoundingClientRect().top - innerHeight * 0.5;
+    if (over > 0) scrollBy({ top: over, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [gekozen]);
 
   useEffect(() => {
     let weg = false;
@@ -53,11 +66,16 @@ export default function Kaart({ pijl, punten, land, landen, prik, praktijkPad, t
             const c = canvas.current;
             if (!el || !c) return;
             if (innerWidth < SMAL) { el.style.transform = ''; return; }
-            const bx = links ? x - el.offsetWidth - 26 : x + 18;
+            const bx = Math.min(links ? x - el.offsetWidth - 26 : x + 18, c.clientWidth - el.offsetWidth - 16);
             const by = Math.max(150, Math.min(y - 14, c.clientHeight - el.offsetHeight - 20));
             el.style.transform = `translate(${bx}px, ${by}px)`;
           },
           bijZweef: setZweef,
+          bijProvincie: (slug) => {
+            /* op een breed scherm vult de kaart de hele kop; de lijst komt dan onder die kop */
+            const plek = innerWidth >= SMAL ? document.getElementById('provlijst') : smalPlek.current;
+            if (plek) setGekozen({ slug, plek });
+          },
           schuif: () => (innerWidth >= SMAL ? 0.36 : 0),
           smal: () => innerWidth < SMAL,
         });
@@ -114,6 +132,8 @@ export default function Kaart({ pijl, punten, land, landen, prik, praktijkPad, t
         </div>
         {!raak && <p className="prikbak__tip">{t.tik}</p>}
       </div>
+      <div ref={smalPlek} className="provlijst" aria-live="polite" />
+      {gekozen && provincies[gekozen.slug] && createPortal(<ProvincieLijst slug={gekozen.slug} zaken={zaken} p={provincies[gekozen.slug]} praktijkPad={praktijkPad} bekijk={t.bekijk} />, gekozen.plek)}
     </div>
   );
 }

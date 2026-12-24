@@ -144,6 +144,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .prikbak__tip { justify-content: center; color: var(--grijs); margin: 0; border: 1px dashed var(--lijn); border-radius: 12px; }
 }
 
+.provlijst:not(:empty) { padding-top: 2.4rem; }
+.provlijst h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 1rem; }
+.provlijst .provlijst__ook { font-size: 1.35rem; margin-top: 2.2rem; }
+.provlijst__meer { margin: 1rem 0 0; }
+@media (max-width: 899px) { .kaart .provlijst { margin-inline: var(--rand); } .kaart .provlijst:not(:empty) { padding-block: 1.4rem 1rem; } }
+
 section.blok { padding-block: clamp(3.4rem, 8vw, 6.5rem); }
 .intro { max-width: 40em; margin: .9rem 0 2.2rem; color: var(--grijs); }
 
@@ -337,3 +343,4 @@ footer.voet { background: var(--inkt); color: #cbd7ef; padding-block: 3.2rem 2.4
 @media (max-width: 700px) { .toneel { --h: 48svh; min-height: 19rem; } .toneel__golf { height: 5.6rem; } .toneel__golf--voor { bottom: -2.6rem; } .toneel__bord { --d: 9.5rem; bottom: 2.6rem; } }
 @media (prefers-reduced-motion: reduce) { .toneel * { animation: none !important; } }
 #zoek-plaats { scroll-margin-top: 45vh; }
+.pagina h1 { hyphens: auto; overflow-wrap: break-word; }

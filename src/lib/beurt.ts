@@ -1,5 +1,7 @@
-/** Gratis prime: per regio krijgen twee zaken een half jaar lang een prime plek. Op 1 januari en 1 juli schuift de rij door. */
-export const PLEKKEN = 2;
+/** Gratis prime: per regio krijgt een zaak een half jaar lang een prime plek. Op 1 januari en 1 juli schuift de rij door. */
+export const PLEKKEN = 1;
+/** Hier is een vaste prime genoeg: Shu Xin en Ren Ji Tang. */
+const ZONDER_BEURT = ['noord-holland', 'noord-brabant'];
 
 /** Volgnummer van het half jaar. 0 loopt van de start tot 1 juli 2027. */
 export function periode(nu = new Date()) {
@@ -13,7 +15,7 @@ type Kandidaat = {
   slug: string; provincie: string;
   /** Een vaste of betaalde prime doet niet mee in de rij. */
   prime: boolean;
-  /** Een betaalde prime neemt een van de twee plekken over. */
+  /** Een betaalde prime neemt de gratis plek over. */
   betaald: boolean;
   /** Verborgen zaken houden hun plaats in de rij, zodat de rest niet verspringt, maar krijgen geen beurt. */
   weg: boolean;
@@ -23,12 +25,14 @@ type Kandidaat = {
 /** Slugs die nu aan de beurt zijn. De lijst moet op volgorde van binnenkomst staan. */
 export function aanDeBeurt(lijst: Kandidaat[], p = periode()) {
   const uit = new Set<string>();
-  for (const [, hier] of Map.groupBy(lijst, (k) => k.provincie)) {
+  for (const [regio, hier] of Map.groupBy(lijst, (k) => k.provincie)) {
+    if (ZONDER_BEURT.includes(regio)) continue;
     const plekken = PLEKKEN - hier.filter((k) => k.betaald && !k.weg).length;
     const rij = hier.filter((k) => !k.prime);
     /* wie tijdens dit half jaar binnenkomt sluit achteraan, en krijgt alleen meteen een beurt als er een plek leeg is */
     const nieuw = rij.filter((k) => k.gemaakt && k.gemaakt >= begin(p));
-    const vast = rij.filter((k) => !nieuw.includes(k));
+    /* op de pagina staat dat de gratis plek verdwijnt; wie als enige in de rij staat krijgt hem dus niet nog eens */
+    const vast = rij.length - nieuw.length <= PLEKKEN && p > 0 ? [] : rij.filter((k) => !nieuw.includes(k));
     const start = vast.length ? (p * PLEKKEN) % vast.length : 0;
     [...vast.slice(start), ...vast.slice(0, start), ...nieuw].filter((k) => !k.weg).slice(0, Math.max(0, plekken)).forEach((k) => uit.add(k.slug));
   }
